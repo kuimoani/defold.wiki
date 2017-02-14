@@ -36,13 +36,17 @@ Defold는 단순함과 명료함을 철학으로 디자인 되었으며, 턴키(
 
 ## Factories(팩토리)
 
-In some situations you cannot manually place all needed game objects in a collection, but you have to create the game objects dynamically, on the fly. For instance, a player might fire bullets and each shot should be dynamically spawned and sent off whenever the player presses the trigger. To create game objects dynamically (from a pre-allocated pool of objects), you use a factory component.
+몇몇 상황에서는 게임오브젝트를 수동으로 컬렉션에 배치하는 것이 아니라, 동적으로 생성시켜야 할 때가 있습니다.
+예를 들어, 플레이어가 트리거를 누르면 총이 쏴지며, 총알이 동적으로 스폰되어 날아가야 할 경우 처럼 말이죠. 이처럼 게임오브젝트를 동적으로 생성하기 위해 (미리 할당된 객체 풀로부터), 당신은 factory component(팩토리 컴포넌트)를 사용할 수 있습니다.
 
-Factory
-Defold provides two types of factories and you can read about them in the respective manual.
+![](http://www.defold.com/static/images/introduction/introduction_factory.png)
 
-Factories
-Collection factories
+Defold는 2가지 타입의 factory를 제공합니다. 각 매뉴얼에서 자세한 내용을 읽을 수 있습니다.
+
+* Factories
+* Collection factories
+
+
 Collaboration
 
 Most games are created as a collaborative effort between two or more people. We believe that the ability to work together is key for a fast development cycle. Collaboration is therefore a cornerstone of the Defold platform.
