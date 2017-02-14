@@ -58,7 +58,6 @@ Defold의 협업툴은 유명하고 아주 강력한 분산 버전 관리 시스
 
 ## Libraries(라이브러리)
 
-In addition to collaborating through project branches, Defold allows you to share data between projects through a powerful library mechanism. You can use it to set up shared libraries that are accessible from all your projects, either for yourself or across the whole team. Read more about the library mechanism in the Libraries documentation.
 Project branches(프로젝트 브랜치)를 통하여 협업하는 것 외에도, Defold는 강력한 라이브러리 메커니즘을 통해 프로젝트간 데이터를 공유할 수 있습니다. 당신은 모든 팀이나 스스로를 위하여 모든 프로젝트들로부터 접근할 수 있는 공유 라이브러리를 구성하여 사용할 수 있습니다. 라이브러리 문서에서 라이브러리 메커니즘을 읽어보시기 바랍니다.
 
 ## Building blocks(빌딩 블록)
@@ -98,81 +97,60 @@ Project branches(프로젝트 브랜치)를 통하여 협업하는 것 외에도
 아틀라스는 나누어진 이미지들의 모음입니다. 이것은 메모리나 성능을 이유로 커다란 시트로 컴파일 되었습니다. 당신은 이 이미지들이나 이미지들의 flip-book 애니메이션 시리즈를 저장할 수 있습니다. 아틀라스는 그래픽 자원을 공유하기 위해 스프라이트나 파티클FX 컴포넌트에 의해 사용됩니다. 더 자세한 정보를 위해 2D graphic 문서를 보시기 바랍니다.
 ![](http://www.defold.com/static/images/introduction/introduction_atlas.png)
 
-#### Tile source
+#### Tile source(타일 소스)
 ![](http://www.defold.com/static/images/icons/small_tiles.png)
-A tile source describes a texture that is composed of multiple smaller images, everyone with the same size. The component support flip-book animation. You can define animations over a sequence of images in the tile source. Tile sources can also automatically calculate collision shapes automatically from image data. This is very useful for creating tiled levels that object can collide and interact with. Tile sources are used by Tile map (and Sprite and ParticleFX although Atlases are usually to prefer) components to share graphics resources. See the 2D graphics documentation for more information.
+타일소스는 크기가 같은 여러 개의 작은 이미지로 구성된 텍스쳐를 나타냅니다. 이 컴포넌트는 플립북 애니메이션을 지원합니다. 당시는 타일 소스에서 이미지 시퀀스를 활용하여 애니메이션을 정의 할 수 있습니다. 또한 타일소스는 이미지 데이터로부터 자동으로 충돌 모양을 계산할 수도 있습니다. 이것은 오브젝트가 충돌하거나 반응하는 타일로 된 레벨을 제작하는데 매우 유용합니다. 타일 소스는 그래픽 리소스를 공유하는 타일 맵(스프라이트와 파티클FX 그리고 아틀라스가 일반적으로 선호되긴 하지만) 컴포넌트에 의해 사용됩니다. 더 많은 정보를 위해 2D graphic 문서를 보시기 바랍니다.
+![](http://www.defold.com/static/images/introduction/introduction_tilesource.png)
+![](http://www.defold.com/static/images/introduction/introduction_tilesource_animation.png)
+![](http://www.defold.com/static/images/introduction/introduction_tilesource_hull.png)
 
-Tile source
-Tile source animation
-Tile source shape
-Tile map
+#### Tile map(타일 맵)
+![](http://www.defold.com/static/images/icons/layer_grid.png)
+타일 맵 컴포넌트는 타일 소스의 이미지를 하나 이상의 겹쳐진 격자로 표시합니다. 이것은 주로 바닥, 벽, 건축물, 장애물 같은 게임의 환경요소들을 만드는데 사용되곤 합니다. 타일 맵은 지정된 블렌드 모드(blend mode)로 여러 레이어들을 겹쳐서 표시 할 수 있는데, 예를 들어 잔디 타일 배경 위에 나뭇잎 등을 깔아 놓을때 유용합니다. 또한 동적으로 타일의 이미지를 바꾸는 것도 가능합니다. 예를 들어, 다리를 파괴해서 건너가지 못하게 하는 동작을 간단하게 무너진 다리의 이미지와 물리형태를 가진 타일로 교체함으로써 처리 할 수 있습니다.
+![Tile map](http://www.defold.com/static/images/introduction/introduction_tilemap.png)
+![Tile map palette](http://www.defold.com/static/images/introduction/introduction_tilemap_palette.png)
 
+#### ParticleFX(파티클FX)
+![](http://www.defold.com/static/images/icons/clouds.png)
+파티클은 게임에서 특별하고 멋진 비주얼 이펙트를 생성하는데 매우 유용합니다. 당신은 안개, 연기, 불, 비, 떨어지는 낙엽같은 효과를 만들 수 있습니다. Defold는 강력한 파티클 이펙트 편집기를 포함하고 있으며 당신이 게임에서 실시간으로 실행시켜서 이펙트를 제작하거나 최적화 할 수도 있습니다. 더 많은 내용을 보시려면 파티클FX 문서를 참고 바랍니다.
+![](http://www.defold.com/static/images/introduction/introduction_particlefx.png)
 
-
-Tile map components display images from a tile source in one or more overlaid grids. They are most commonly used to build game environments: ground, walls, buildings and obstacles. A tile map can display several layers aligned on top of each other with specified blend mode. This is useful to, for example, put foilage on top of grass background tiles. It is also possible to dynamically change the displayed image in a tile. That allows you to, for instance, destroy a bridge and make it impassable by simply replacing the tiles with ones depicting the broken down bridge and containing the corresponding physics shape.
-
-Tile map
-Tile map palette
-ParticleFX
-
-
-
-Particles are very useful for creating nice visual effects, particularly in games. you can use them to create fog, smoke, fire, rain or falling leaves. Defold contains a powerful particle effects editor that allows you to build and tweak effects while you run them real time in your game. The ParticleFX documentation gives you the details on how that works.
-
-ParticleFX
-GUI
-
-
-
+#### GUI(그래픽유저인터페이스)
+![](http://www.defold.com/static/images/icons/text_allcaps.png)
 A GUI component contains elements used to construct user interfaces: text and colored and/or textured blocks. Elements can be organized into hierarchial structures, scripted and animated. GUI components are typically used to create heads-up displays, menu systems and on-screen notifications. GUI components are controlled with GUI scripts that defines the behavior of the GUI and controls the user interaction with it. Read more in the GUI documentation.
+GUI컴포넌트는 텍스트나 텍스쳐블록 같은 사용자 인터페이스를 구성하는데 사용되는 요소를 포함하고 있습니다. 각 요소들은 스크립트나 애니메이션이나 계층적인 구조로 구성할 수 있습니다. GUI컴포넌트는 일반적으로 HUD나 메뉴, 스크린 알람 등을 만드는데 사용됩니다. GUI컴포넌트는 GUI스크립트로 제어하는데 이는 GUI의 동작과 유저 상호작용을 제어하는것을 정의합니다. 더 자세한 것은 GUI documentation을 참고 바랍니다.
+![GUI](http://www.defold.com/static/images/introduction/introduction_gui.png)
 
-GUI
-GUI script
+#### GUI script(GUI스크립트)
+![](http://www.defold.com/static/images/icons/cog.png)
+GUI스크립트는 GUI컴포넌트의 동작을 정의하는데 사용됩니다. 이것은 GUI애니메이션을 제어하거나 유저가 어떻게 GUI와 상호작용하는지를 제어합니다.
 
+#### Font(폰트)
+![](http://www.defold.com/static/images/icons/font.png)
+폰트는 TrueType이나 OneType 폰트 파일을 사용할 수 있습니다. 폰트는 크기나 윤곽선과 그림자같은 꾸밈을 지정할 수 있습니다. 폰트는 GUI컴포넌트에서 사용됩니다.
+![](http://www.defold.com/static/images/introduction/introduction_font.png)
 
-
-GUI scripts are used to define the behaviour of GUI components. They control GUI animations and how the user interacts with the GUI.
-
-Font
-
-
-
-A Font is built from a TrueType or OpenType font file. The Font specifies which size to render the font in and what type of decoration (outline and shadow) the rendered font should have. Fonts are used by GUI components.
-
-GUI
-Input binding
-
-
-
+#### Input binding(인풋 바인딩)
+![](http://www.defold.com/static/images/icons/keyboard.png)
 Input binding files define how the game should interpret hardware input (mouse, keyboard, touchscreen and game pads). The file bind hardware input to high level input actions like "jump" and "move_forward". In script components that listens to input you are then able to script the actions the game or app should take given certain input. See the Input documentation for details.
+![](http://www.defold.com/static/images/introduction/introduction_input_binding.png)
 
-Input binding
-Camera
-
-
-
+#### Camera(카메라)
+![](http://www.defold.com/static/images/icons/camera.png)
 Camera components helps to decide what part of the game world should be visible and how it should be projected. A common use case is to attach a camera to the player game object, or having a separate game object with a camera that follows the player around with some smoothing algorithm.
 
-Material
-
-
-
+#### Material
+![](http://www.defold.com/static/images/icons/large_tiles.png)
 Materials define how different objects should be rendered by specifying shaders and their properties.
 
-Render
-
-
-
+#### Render
+![](http://www.defold.com/static/images/icons/paintcan.png)
 Render files contains settings used when rendering the game to the screen. Render files define which Render script to use for rendering and which materials to use.
 
-Render script
-
-
-
+#### Render script
+![](http://www.defold.com/static/images/icons/cog.png)
 A Render script is a Lua script that controls how the game or app should be rendered to the screen. There is a default Render script that covers most common cases, but you can write your own if you need custom lighting models and other effects.
 
-Collection proxy
-
-
-
+#### Collection proxy
+![](http://www.defold.com/static/images/icons/bricks_proxy.png)
 A Collection proxy is used to load and enable collections on the fly while an app or game is running. The most common use case for Collection proxies are to load levels as they are to be played. See the Collection proxy documentation for details.
