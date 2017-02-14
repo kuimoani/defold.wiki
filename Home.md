@@ -10,7 +10,7 @@ Defold에 오신 것을 환영합니다. 이 메뉴얼은 Defold의 핵심 컨�
 
 Defold는 단순함과 명료함을 철학으로 디자인 되었으며, 턴키(turn-key)방식의 생산 플랫폼이지만, 모든 것을 제작하는 도구는 아닙니다. 대신 우리는 Defold가 게임 제작자들에게 독창적인 비전을 실현할 수 있게끔 쉽고, 강력한 도구로서 힘을 실어 줄 수 있을 것으로 믿고 있습니다.
 
-때로는 더 많은 작업이 들어갈 수도 있지만, 철학적 목표는 분명합니다. 준비된 솔루션이 완벽히 들어맞는 경우는 좀처럼 드물며 모든 게임 제작자들에게 정확하게 필요한 도구를 제공하는것은 어렵거나 불가능합니다.
+때로는 더 많은 작업이 들어갈 수도 있지만, 우리의 철학적 목표는 분명합니다. 준비된 솔루션이 완벽히 들어맞는 경우는 좀처럼 드물며 모든 게임 제작자들에게 정확하게 필요한 도구를 제공하는것은 어렵거나 불가능합니다.
 
 당신이 경험있는 개발자라면, 아마 Defold의 핵심 컨셉을 쉽게 이해할 수 있을 것입니다. 하지만 심플함에도 불구하고 우리의 컨셉 일부는 당신이 처음 예상했던 것과는 다를 수 있으므로 주의깊게 읽어 주시기 바랍니다.
 
@@ -20,17 +20,17 @@ Defold는 단순함과 명료함을 철학으로 디자인 되었으며, 턴키(
 
 오브젝트간에 의사소통을 위해서 Defold는 Message passing(메세지 전달)을 통해 Lua를 확장합니다. 또한 Defold는 유용한 함수 라이브러리를 제공합니다.
 
-예를 들어, 게임 오브젝트로부터 폭파 사운드를 내는데 필요한 Lua 코드는 다음과 같습니다. :
+예를 들어, 게임 오브젝트로부터 폭파 사운드를 내는 Lua 코드는 다음과 같습니다. :
 
     msg.post("#explosion", "play_sound")
 
-여기 "explosion"은 스크립트가 위치한 오브젝트의 사운드 컴포넌트 이름입니다. "play_sound"는 사운드 컴포넌트가 반응할 메세지입니다. 이것은 컴포넌트간 어떻게 소통하는지 Message passing의 간단한 예제입니다. 여기서 스크립트와 오브젝트 사이에 데이터는 공유되지 않고 있습니다. 컴포넌트(스크립트를 포함한)는 오직 msg.post() 함수를 사용해서 메세지를 넘길 뿐입니다.
+여기서 "explosion"은 스크립트가 위치한 오브젝트의 사운드 컴포넌트 이름입니다. "play_sound"는 사운드 컴포넌트가 반응할 메세지입니다. 이것은 컴포넌트간 어떻게 소통하는지 Message passing의 간단한 예제입니다. 여기서 스크립트와 오브젝트 사이에 데이터는 공유되지 않고 있습니다. 컴포넌트(스크립트를 포함한)는 오직 msg.post() 함수를 사용해서 메세지를 넘길 뿐입니다.
 
 ## Messages(메세지)
 
 컴포넌트는 메세지 전달을 통해 각기 다른 시스템과 의사소통합니다. 또한 컴포넌트는 특정한 동작을 trigger(트리거)하거나 변경하는 미리 정의된 메세지 세트(a set of predefined messages)에 응답합니다. 당신은 그래픽을 숨기거나, 사운드를 내거나, 물리 객체가 움직이게끔 메세지를 보낼 수도 있습니다. 또한 인스턴스간 물리 충돌이 일어났을 때 메세지를 사용해서 컴포넌트 들에게 이벤트를 알리기도 합니다.
 
-이 메세지 전달 메커니즘은 각각 보내진 메세지들을 받을 수 있는 수신자를 필요로 합니다. 그러므로, 게임의 모든 것들은 주소 혹은 URL을 가집니다. 모든 게임오브젝트와 컴포넌트는 서로에게 메세지를 보낼 수 있게 unique URL을 가집니다.
+이 메세지 전달 메커니즘은 각각 보내진 메세지들을 받을 수 있는 수신자를 필요로 합니다. 그러므로, 게임의 모든 오브젝트와 컴포넌트는 서로에게 메세지를 보낼 수 있게 unique URL을 가집니다.
 
 메세지 전달이 어떻게 동작하는지 깊이 있는 설명을 원하시면 the Message passing documentation을 참조하시기 바랍니다.
 
@@ -48,76 +48,58 @@ Defold는 2가지 타입의 factory를 제공합니다. 각 매뉴얼에서 자�
 
 ## Collaboration(공동작업)
 
-Most games are created as a collaborative effort between two or more people. We believe that the ability to work together is key for a fast development cycle. Collaboration is therefore a cornerstone of the Defold platform.
-대다수 게임들은 
+대다수 게임들은 둘 이상의 공동작업으로 만들어 집니다. 우리는 함께 일하는 능력이 곧 빠른 개발 사이클의 핵심이라고 믿습니다. 그러므로 공동작업은 Defold 플랫폼의 주춧돌입니다.
 
 ![](http://www.defold.com/static/images/introduction/introduction_collaboration.png)
 
-When you create a new project, a central repository is automatically created on our servers. During development, the files you create and modify are your personal view of this repository. When you have done some work and is ready to share your changes, just synchronize your personal view with the central repository. The editor uploads your changes, downloads any new changes (from other team members) and helps resolve conflicts if you and someone else has edited the same piece of project data. All changes are recorded and logged so there is a clear history of what has happened in your project. You don’t have to worry about backups and you will never need to email files back and forth with your team. Read more about project collaboration in the Workflow documentation.
+새 프로젝트를 생성하면, 우리 서버에 자동적으로 중앙 저장소(repository)가 생성됩니다. 개발하는 동안은 이 저장소의 개인보기(personal view)에서 파일이 생성되거나 수정됩니다. 당신이 작업을 완료하고 공유할 준비가 되면, 개인보기를 중앙 저장소에 동기화합니다. 에디터는 당신의 변경사항을 업로드하고 다른 팀원이 올린 새 변경 사항을 다운로드하고 당신이나 누군가 프로젝트 데이터의 같은 조각을 수정했다면 충돌을 해결하기도 합니다. 모든 변경사항은 기록되며 당신의 프로젝트에서 발생하는 모든 히스토리가 로그에 남습니다. 당신은 백업을 걱정할 필요가 없으며 당신의 팀에게 파일들을 이메일로 보낼 필요도 없습니다. 워크플로우 문서에서 프로젝트 공동작업에 대해 더 읽어보세요.
 
-Defold’s collaboration tools are built on the popular and extremely powerful distributed verion control system "Git". (If you’re interested in Git, you can read more on http://git-scm.com).
+Defold의 협업툴은 유명하고 아주 강력한 분산 버전 관리 시스템인 "Git"을 사용합니다. (Git에 관심이 있다면 http://git-scm.com을 읽어 보시기 바랍니다.)
 
-Libraries
+## Libraries(라이브러리)
 
 In addition to collaborating through project branches, Defold allows you to share data between projects through a powerful library mechanism. You can use it to set up shared libraries that are accessible from all your projects, either for yourself or across the whole team. Read more about the library mechanism in the Libraries documentation.
+Project branches(프로젝트 브랜치)를 통하여 협업하는 것 외에도, Defold는 강력한 라이브러리 메커니즘을 통해 프로젝트간 데이터를 공유할 수 있습니다. 당신은 모든 팀이나 스스로를 위하여 모든 프로젝트들로부터 접근할 수 있는 공유 라이브러리를 구성하여 사용할 수 있습니다. 라이브러리 문서에서 라이브러리 메커니즘을 읽어보시기 바랍니다.
 
-Building blocks
+## Building blocks(빌딩 블록)
 
-This is a list of all the available building blocks for creating apps and games. They are listed together with the icon used for the type of building block in the Defold editor.
+이것은 게임이나 앱을 만들기 위해 사용 가능한 빌딩 블록의 목록입니다. 이것은 Defold 편집기에서 빌딩 블록의 타입에 따라 아이콘과 함께 나열됩니다. 
 
-Game object
+#### Game object(게임 오브젝트)
+![](http://www.defold.com/static/images/icons/brick.png)
+게임 오브젝트에 대한 설명은 위를 참고하세요.
 
+#### Collection(컬렉션)
+![](http://www.defold.com/static/images/icons/bricks.png)
+컬렉선에 대한 설명은 위를 참고하세요.
 
+#### Script(스크립트)
+![](http://www.defold.com/static/images/icons/cog.png)
+스크립트에 대한 설명은 위를 참고하세요.
 
-See above for a description of game objects.
+#### Sound(사운드)
+![](http://www.defold.com/static/images/icons/sound.png)
+사운드 컴포넌트는 특정 사운드를 재생합니다. 현재 Defold는 WAV 타입의 사운드파일을 지원합니다.
 
-Collection
+#### Collision object(충돌 오브젝트)
+![](http://www.defold.com/static/images/icons/weight.png)
+충돌 오브젝트는 게임오브젝트의 물리속성(모양, 무게, 마찰력, 반발력 등)을 담당하는 컴포넌트입니다. 이 속성들은 충돌 오브젝트가 다른 충돌 오브젝트와 어떻게 충돌하는지를 관장합니다. 충돌 오브젝트의 가장 일반적인 타입은 Kinematic objects, Dynamic objects 그리고 triggers입니다. Kinematic객체는 당신이 수동으로 반응해야 하는 상세한 충돌 정보를 제공하며, Dynamic객체는 물리엔진에 의해 뉴턴의 물리법칙을 따르게끔 자동적으로 시뮬레이트 됩니다. Trigger는 특정한 모양(Shape)이 다른 특정한 모양을 가진 트리거와 교차되거나 교차에서 벗어난 경우를 감지합니다.
 
+#### Factory(팩토리)
+![](http://www.defold.com/static/images/icons/factory.png)
+팩토리에 대한 설명은 위를 참고하세요.
 
+#### Sprite(스프라이트)
+![](http://www.defold.com/static/images/icons/pictures.png)
+스프라이트는 게임오브젝트의 그래픽 처리를 담당하는 컴포넌트입니다. 타일 소스나 아틀라스로부터 이미지를 표시합니다. 스프라이트는 flip-book이나 본 애니메이션을 위해 빌트인으로 지원하고 있습니다. 스프라이트는 일반적으로 아이템이나 캐릭터를 위해 사용됩니다. 더 자세한 정보를 위해 2D graphic 문서를 보시기 바랍니다.
 
-See above for a description of collections.
+#### Atlas(아틀라스)
+![](http://www.defold.com/static/images/icons/pictures_atlas.png)
+아틀라스는 나누어진 이미지들의 모음입니다. 이것은 메모리나 성능을 이유로 커다란 시트로 컴파일 되었습니다. 당신은 이 이미지들이나 이미지들의 flip-book 애니메이션 시리즈를 저장할 수 있습니다. 아틀라스는 그래픽 자원을 공유하기 위해 스프라이트나 파티클FX 컴포넌트에 의해 사용됩니다. 더 자세한 정보를 위해 2D graphic 문서를 보시기 바랍니다.
+![](http://www.defold.com/static/images/introduction/introduction_atlas.png)
 
-Script
-
-
-
-See above for a description of scripts.
-
-Sound
-
-
-
-The sound component is responsible for playing a specific sound. Currently, Defold supports soundfiles of the type WAV.
-
-Collision object
-
-
-
-Collision objects are components that extend game objects with physical properties (like spatial shape, weight, friction and restitution). These properties govern how the collision object should collide with other collision objects. The most common types of collision objects are kinematic objects, dynamic objects and triggers. A kinematic object gives detailed collision information that you have to manually respond to, a dynamic object is automatically simulated by the physics engine to obey Newtonian laws of physics. Triggers are simple shapes that detect if other shapes have entered or exited the trigger.
-
-Factory
-
-
-
-See above for a description of factories.
-
-Sprite
-
-
-
-A sprite is a component that extends game objects with graphics. It displays an image either from a Tile source or from an Atlas. Sprites have built-in support for flip-book and bone animation. Sprites are usually used for characters and items. See the 2D graphics documentation for more information.
-
-Atlas
-
-
-
-An atlas is a set of separate images that are compiled into a larger sheet for performance and memory reasons. You can store still images or flip-book animated series of images. Atlases are used by Sprite and ParticleFX components to share graphics resources. See the 2D graphics documentation for more information.
-
-Atlas
-Tile source
-
-
-
+#### Tile source
+![](http://www.defold.com/static/images/icons/small_tiles.png)
 A tile source describes a texture that is composed of multiple smaller images, everyone with the same size. The component support flip-book animation. You can define animations over a sequence of images in the tile source. Tile sources can also automatically calculate collision shapes automatically from image data. This is very useful for creating tiled levels that object can collide and interact with. Tile sources are used by Tile map (and Sprite and ParticleFX although Atlases are usually to prefer) components to share graphics resources. See the 2D graphics documentation for more information.
 
 Tile source
