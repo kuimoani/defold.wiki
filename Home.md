@@ -46,12 +46,13 @@ Defold는 2가지 타입의 factory를 제공합니다. 각 매뉴얼에서 자�
 * Factories
 * Collection factories
 
-
-Collaboration
+## Collaboration(공동작업)
 
 Most games are created as a collaborative effort between two or more people. We believe that the ability to work together is key for a fast development cycle. Collaboration is therefore a cornerstone of the Defold platform.
+대다수 게임들은 
 
-Collaboration
+![](http://www.defold.com/static/images/introduction/introduction_collaboration.png)
+
 When you create a new project, a central repository is automatically created on our servers. During development, the files you create and modify are your personal view of this repository. When you have done some work and is ready to share your changes, just synchronize your personal view with the central repository. The editor uploads your changes, downloads any new changes (from other team members) and helps resolve conflicts if you and someone else has edited the same piece of project data. All changes are recorded and logged so there is a clear history of what has happened in your project. You don’t have to worry about backups and you will never need to email files back and forth with your team. Read more about project collaboration in the Workflow documentation.
 
 Defold’s collaboration tools are built on the popular and extremely powerful distributed verion control system "Git". (If you’re interested in Git, you can read more on http://git-scm.com).
