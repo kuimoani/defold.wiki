@@ -7,15 +7,13 @@
 Defold에 오신 것을 환영합니다. 이 메뉴얼은 Defold의 핵심 컨셉을 다루며, 가장 중요한 기능에 대한 개요를 알려드리려 합니다. 모든 설명은 간단하게 제공되며, 자세한 내용은 링크를 통해 확인 바랍니다.
 
 ## Philosophy(철학)
-
 Defold는 단순함과 명료함을 철학으로 디자인 되었으며, 턴키(turn-key)방식의 생산 플랫폼이지만, 모든 것을 제작하는 도구는 아닙니다. 대신 우리는 Defold가 게임 제작자들에게 독창적인 비전을 실현할 수 있게끔 쉽고, 강력한 도구로서 힘을 실어 줄 수 있을 것으로 믿고 있습니다.
 
 때로는 더 많은 작업이 들어갈 수도 있지만, 우리의 철학적 목표는 분명합니다. 준비된 솔루션이 완벽히 들어맞는 경우는 좀처럼 드물며 모든 게임 제작자들에게 정확하게 필요한 도구를 제공하는것은 어렵거나 불가능합니다.
 
 당신이 경험있는 개발자라면, 아마 Defold의 핵심 컨셉을 쉽게 이해할 수 있을 것입니다. 하지만 심플함에도 불구하고 우리의 컨셉 일부는 당신이 처음 예상했던 것과는 다를 수 있으므로 주의깊게 읽어 주시기 바랍니다.
 
-## Scripts(스크립트)
-
+## Scripts
 스크립트는 게임 오브젝트의 동작을 정의하는 프로그램을 포함하고 있는 컴포넌트입니다. 스크립트를 이용하여 당신은 오브젝트들(플레이어나 다른 오브젝트들 까지도)이 어떻게 다양한 상호작용으로 반응 해야 하는지 등의 게임 규칙을 명시 할 수 있습니다. 모든 스크립트는 Lua(루아)로 프로그래밍 됩니다. Defold를 사용하기 위해서, 당신이나 당신의 팀원들은 Lua 프로그래밍을 공부할 필요가 있습니다. 더 많은 정보가 필요하면 디폴드의 Lua 문서를 읽어 보시기 바랍니다.
 
 오브젝트간에 의사소통을 위해서 Defold는 Message passing(메세지 전달)을 통해 Lua를 확장합니다. 또한 Defold는 유용한 함수 라이브러리를 제공합니다.
@@ -26,22 +24,20 @@ Defold는 단순함과 명료함을 철학으로 디자인 되었으며, 턴키(
 
 여기서 "explosion"은 스크립트가 위치한 오브젝트의 사운드 컴포넌트 이름입니다. "play_sound"는 사운드 컴포넌트가 반응할 메세지입니다. 이것은 컴포넌트간 어떻게 소통하는지 Message passing의 간단한 예제입니다. 여기서 스크립트와 오브젝트 사이에 데이터는 공유되지 않고 있습니다. 컴포넌트(스크립트를 포함한)는 오직 msg.post() 함수를 사용해서 메세지를 넘길 뿐입니다.
 
-## Messages(메세지)
-
+## Messages
 컴포넌트는 메세지 전달을 통해 각기 다른 시스템과 의사소통합니다. 또한 컴포넌트는 특정한 동작을 trigger(트리거)하거나 변경하는 미리 정의된 메세지 세트(a set of predefined messages)에 응답합니다. 당신은 그래픽을 숨기거나, 사운드를 내거나, 물리 객체가 움직이게끔 메세지를 보낼 수도 있습니다. 또한 인스턴스간 물리 충돌이 일어났을 때 메세지를 사용해서 컴포넌트 들에게 이벤트를 알리기도 합니다.
 
 이 메세지 전달 메커니즘은 각각 보내진 메세지들을 받을 수 있는 수신자를 필요로 합니다. 그러므로, 게임의 모든 오브젝트와 컴포넌트는 서로에게 메세지를 보낼 수 있게 unique URL을 가집니다.
 
 메세지 전달이 어떻게 동작하는지 깊이 있는 설명을 원하시면 the Message passing documentation을 참조하시기 바랍니다.
 
-## Factories(팩토리)
-
+## Factories
 몇몇 상황에서는 게임오브젝트를 수동으로 컬렉션에 배치하는 것이 아니라, 동적으로 생성시켜야 할 때가 있습니다.
-예를 들어, 플레이어가 트리거를 누르면 총이 쏴지며, 총알이 동적으로 스폰되어 날아가야 할 경우 처럼 말이죠. 이처럼 게임오브젝트를 동적으로 생성하기 위해 (미리 할당된 객체 풀로부터), 당신은 factory component(팩토리 컴포넌트)를 사용할 수 있습니다.
+예를 들어, 플레이어가 트리거를 누르면 총이 쏴지며, 총알이 동적으로 스폰되어 날아가야 할 경우 처럼 말이죠. 이처럼 게임오브젝트를 동적으로 생성하기 위해 (미리 할당된 객체 풀로부터), 당신은 팩토리 컴포넌트를 사용할 수 있습니다.
 
 ![](http://www.defold.com/static/images/introduction/introduction_factory.png)
 
-Defold는 2가지 타입의 factory를 제공합니다. 각 매뉴얼에서 자세한 내용을 읽을 수 있습니다.
+Defold는 2가지 타입의 팩토리를 제공합니다. 각 매뉴얼에서 자세한 내용을 읽을 수 있습니다.
 
 * Factories
 * Collection factories
@@ -141,12 +137,12 @@ GUI스크립트는 GUI컴포넌트의 동작을 정의하는데 사용됩니다.
 
 #### Render
 ![](http://www.defold.com/static/images/icons/paintcan.png)
-Render files contains settings used when rendering the game to the screen. Render files define which Render script to use for rendering and which materials to use.
+렌더 파일에는 게임을 화면에 렌더링 할 때 사용되는 설정들이 들어 있습니다. 렌더 파일은 렌더링에 사용할 렌더링 스크립트와 메터리얼을 정의합니다.
 
 #### Render script
 ![](http://www.defold.com/static/images/icons/cog.png)
-A Render script is a Lua script that controls how the game or app should be rendered to the screen. There is a default Render script that covers most common cases, but you can write your own if you need custom lighting models and other effects.
+렌더 스크립트는 게임이나 앱이 어떻게 화면에 렌더링 되어야 하는지를 제어하는 루아 스크립트 입니다. 가장 일반적인 경우를 다루는 기본 렌더 스크립트가 있지만 커스텀 라이팅 모델이나 다른 효과가 필요하다면 직접 작성할 수 있습니다.
 
 #### Collection proxy
 ![](http://www.defold.com/static/images/icons/bricks_proxy.png)
-A Collection proxy is used to load and enable collections on the fly while an app or game is running. The most common use case for Collection proxies are to load levels as they are to be played. See the Collection proxy documentation for details.
+컬렉션 프록시는 게임이나 앱이 실행되는 동안 컬렉션을 동적으로 불러오고 활성화하는데 사용됩니다. 가장 일반적인 경우로는 특정 레벨을 컬렉션 프록시로 불러올 수 있습니다. 자세한 것은 컬렉션 프록시 문서를 참고 바랍니다.
