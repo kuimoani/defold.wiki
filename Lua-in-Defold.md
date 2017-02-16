@@ -466,9 +466,236 @@ Defold의 Lua 스크립트는 3가지 형식으로 구분되며, 각각 다른 D
 확장자는 .renderscript 이며 렌더링 파이프라인에 의해 실행되고 각 프레임마다 게임의 모든 그래픽을 렌더링하는데 필요한 로직을 포함하고 있습니다. 렌더 스크립트는 Render 라이브러리 함수에 접근 할 수 있습니다.
 
 ## Script execution and callbacks
-Defold executes Lua scripts as part of the engine lifecycle and exposes the lifecycle through a set of predefined callback functions. When you add a script component to a game object the script becomes part of the game object’s and its component(s) lifecycle. The script is evaluated in the Lua context when it is loaded, then the engine executes the following functions and passes a reference to the current script component instance as parameter. You can use this "self" reference to store state in the component instance. "self" is a userdata object that acts like a Lua table but you can’t iterate over it with pairs() or ipairs().
+Defold는 Lua 스크립트를 엔진 라이프사이클의 일부로 실행하며 미리 정의된 콜백 함수들을 노출합니다. 게임 오브젝트에 스크립트 컴포넌트를 추가하면 이 스크립트는 해당 게임오브젝트와 컴포넌트의 수명주기의 일부가 됩니다. 이 스크립트는 로드될 때 루아 컨텍스트에 의해 평가되고, 엔진은 아래 함수들을 실행하고 현재 스크립트 컴포넌트의 인스턴스의 참조값을 매개변수로 전달합니다. 여기서 "self" 명령어를 이용하여 컴포넌트 인스턴스 상태에 접근할 수 있습니다. "self"는 Lua의 table과 비슷한 userdata 오브젝트이지만 pairs()나 ipairs()같은 반복문으로 접근할 수는 없습니다.
 
+#### init(self)
+컴포넌트가 초기화 될때 호출됩니다.
+```lua
+function init(self)
+    -- 현재 컴포넌트와 생명주기를 함께 하는 변수들
+    self.my_var = "something"
+    self.age = 0
+end
+```
+#### final(self)
+컴포넌트가 삭제될 때 호출됩니다. 예를 들어 스폰된 게임 오브젝트가 컴포넌트와 함께 삭제 처리가 필요한 경우에 유용합니다.
+```lua
+function final(self)
+    if self.my_var == "something" then
+        -- 이것저것 삭제 처리
+    end
+end
+```
+#### update(self, dt)
+매 프레임마다  한번씩 호출됩니다. dt는 최근 프레임 이후의 delta time입니다.
+```lua
+function update(self, dt)
+    self.age = self.age + dt -- 흐른 시간만큼 age 값이 증가함
+end
+```
+#### on_message(self, message_id, message, sender)
+msg.post()를 이용하여 스크립트 컴포넌트로 메세지를 보내면, 게임엔진은 수신자 컴포넌트의 이 함수를 호출합니다.
+#### on_input(self, action_id, action)
+인풋 설정 후에 이 컴포넌트에서 입력이 감지되면 (acquire_input_focus 참고), 게임엔진은 이 함수를 실행합니다.
+#### on_reload(self)
+이 함수는 에디터에서 (Edit ▸ Reload Resource) 메뉴를 실행하면 핫리로드 기능을 통해 스크립트가 재 로딩될 때 호출됩니다. 이 기능은 디버깅, 테스트, 최적화가 목적일 때 유용한 기능입니다.
+```lua
+function on_reload(self)
+    print(self.age) -- 게임오브젝트의 age값을 출력하기
+end
+```
 
+## Reactive logic(반응형 로직)
+스크립트 컴포넌트가 있는 게임 오브젝트는 몇 가지 로직을 구현합니다. 이 로직은 종종 몇가지 외부 요인에 의존하는데, 예를 들어 적 AI가 특정 반경 내에 있는 플레이어에 반응 한다던지 플레이어 상호작용으로 문이 잠기고 열리는 반응 등이 있을 수 있습니다.
 
+update() 함수는 상태머신(state machine)을 정의하는 복합적인 기능들을 매 프레임 마다 구현할 수 있게 해 주며 때때로 이것은 적절한 접근 방법입니다. 하지만 매번 update() 를 호출하는 것은 성능상 비용이 드는 일이므로 꼭 필요한 경우가 아니라면 반응형 로직을 구현하여 사용하길 권장합니다. 응답을 위해 게임 월드의 모든 데이터들을 매 프레임마다 조사하는 것 보다 응답을 트리거 하는 특정 메세지를 기다리는 방법이 더욱 성능에 도움이 됩니다. 더 나아가서, 이 방법은 종종 로직 설계 문제를 해결하기도 하므로 더 깔끔하고 안정적인 설계 및 구현을 이끌어 내기도 합니다.
 
+구체적인 예제를 봅시다. 스크립트 컴포넌트가 시작 된 후 2초 후에 메세지를 보내고, 특정 응답 메세지를 기다리고, 특정 응답 메세지를 받은 후 5초 후에 또 다른 메세지를 보내야 한다고 가정해 봅시다. 아래는 이를 비반응형 방식으로 구현한 예제입니다.:
+
+```lua
+function init(self)
+        -- 시간값을 추적하기 위한 카운터 셋팅
+        self.counter = 0
+        -- 상태값을 추적하기 위해 필요한 값
+        self.state = "first"
+end
+
+function update(self, dt)
+        self.counter = self.counter + dt
+        if self.counter >= 2.0 and self.state == "first" then
+                -- 2초 후에 메세지 보내기
+                msg.post("some_object", "some_message")
+        end
+        if self.counter >= 5.0 and self.state == "second" then
+                -- "response" 메세지를 받은 후 5초 후에 보내기
+                msg.post("another_object", "another_message")
+                -- state를 nil로 셋팅해서 이 블록이 또 실행되지 않게 함
+                self.state = nil
+        end
+end
+
+function on_message(self, message_id, message, sender)
+        if message_id == hash("response") then
+                -- “first”상태의 처리들이 완료되었으므로 다음 상태로 넘어가자
+                self.state = "second"
+                -- 카운터 초기화
+                self.counter = 0
+        end
+end
+```
+
+꽤 간단한 케이스임에도 불구하고 로직이 상당히 꼬이게 됩니다. 우리는 코루틴의 도움을 받아 더 나은 코드를 짤 수 있습니다. 대신 애니메이션 속성 기능인 타이밍 메커니즘을 사용하여 반응형 로직을 구현해야만 합니다.
+
+```lua
+-- 타이밍을 위한 Dummy 속성값
+go.property("dummy", 0)
+function init(self)
+        -- 2초 후에 send_first() 호출
+        go.animate("#", "dummy", go.PLAYBACK_ONCE_FORWARD, 0,
+                     go.EASING_LINEAR, 2.0, 0, send_first)
+end
+
+function send_first()
+        msg.post("some_object", "some_message")
+end
+
+function send_second()
+        msg.post("another_object", "another_message")
+end
+
+function on_message(self, message_id, message, sender)
+        if message_id == hash("response") then
+                -- 5초 후에 send_second() 호출
+                go.animate("#", "dummy", go.PLAYBACK_ONCE_FORWARD, 0,
+                            go.EASING_LINEAR, 5.0, 0, send_second)
+        end
+end
+```
+이 방식은 깔끔하며 논리적인 흐름을 따라가기 쉽습니다. 또한 로직을 따라가기 어렵고 미묘한 버그를 유발할 수 있는 내부 상태 변수들을 처리하는데에도 좋습니다. 또한 update() 함수를 완전히 제거하여 초당 60회의 스크립트 호출을 줄이는데 도움이 됩니다.
+
+## Lua contexts in Defold
+선언한 모든 변수들은 기본적으로 전역(global)변수이므로 Lua 런타임 컨텍스트의 모든 부분에서 사용할 수 있습니다. Defold에는 이 컨텍스트를 제어하는 "game.project"에 shared_state 설정이 있습니다. 이 옵션을 설정하면 스크립트, GUI스크립트, 렌더스크립트 모두는 같은 Lua 컨텍스트에서 실행되고 global변수들은 어디에서든 사용 가능해 집니다. 이 옵션을 설정하지 않으면 게임 엔진은 스크립트들과 GUI스크립트, 렌더스크립트들을 각각의 컨텍스트에서 실행합니다.
+
+![Contexts](http://www.defold.com/static/images/lua/lua_contexts.png)
+
+Defold allows you to use the same script file in several separate game object components. Any locally declared variables are shared between components that runs the same script file.
+Defold는 여러 개의 게임 오브젝트 컴포넌트에서 같은 스크립트 파일을 사용할 수도 있습니다. 로컬로 선언된 변수들은 같은 스크립트 파일을 실행하는 컴포넌트간에 공유됩니다.
+
+```lua
+-- 'my_global_value'는 스크립트, gui스크립트,렌더스크립트,모듈(루아 파일)들 모두에서 사용 가능함
+my_global_value = "global scope"
+
+-- 이 값은 이 스크립트 파일을 사용하는 모든 컴포넌트 인스턴스들에게 공유됨
+local script_value = "script scope"
+
+function init(self, dt)
+    -- 이 값은 이 스크립트 컴포넌트 인스턴스에서 사용 가능함
+    self.foo = "self scope"
+
+    -- 이 값은 선언 이후에 init()함수 안에서만 사용 가능함
+    local local_foo = "local scope"
+    print(local_foo)
+end
+
+function update(self, dt)
+    print(self.foo)
+    print(my_global_value)
+    print(script_value)
+    print(local_foo) -- local_foo는 init()함수 안에서만 존재하므로 nil이 출력될거임
+end
+```
+
+## Performance considerations(성능 고려사항)
+60FPS로 매끄럽게 동작해야만 하는 고성능 게임에서는 자그마한 실수로 유저 경험에 크게 악영향을 끼칠 수도 있습니다. 여기서는 몇가지 간단한 고려사항을 살펴보고, 문제가 없어 보이는 듯한 몇가지 사항도 살펴보도록 합시다.
+
+간단한 것부터 시작해보자면, 불필요한 반복문을 쓰지 않고 간단한 코드를 작성하는 것이 일반적으로 좋은 방법입니다. 가끔은 리스트를 반복해야 하기도 하지만 어느정도 큰 리스트를 반복하는 경우엔 주의할 필요가 있습니다. 만약 아래 예제를 각 프레임이 16밀리초(60FPS)인 게임엔진, 렌더스크립트, 물리 시뮬레이션과 함께 실행한다면 성능을 왕창 잡아먹게 되어 꽤 괜찮은 노트북에서마저 약 1밀리초 가량 더 걸리게 될 것입니다.
+
+```lua
+local t = os.clock()
+local table = {}
+for i=1,2000 do
+    table[i] = vmath.vector3(i, i, i)
+end
+print((os.clock() - t) * 1000)
+
+-- DEBUG:SCRIPT: 1.18
+```
+
+os.clock()에서 반환 된 값 (프로그램의 CPU시간(초))을 사용하여 의심스러운 코드를 벤치 마크하시기 바랍니다.
+
+## Memory and garbage collection(메모리와 가비지컬렉션)
+Lua’s garbage collection runs automatically in the background by default and reclaims memory that the Lua runtime has allocated. Collecting lots of garbage can be a time consuming task so it is good to keep down the number of objects that needs to be garbage collected:
+
+- Local variables are in themselves free and will not generate garbage. (i.e. local v = 42)
+- Each new unique string creates a new object. Writing local s = "some_string" will create a new object and assign s to it. The local s itself will not generate garbage, but the string object will. Using the same string multiple times adds no additional memory cost.
+- Each time a table constructor is executed ({ …​ }) a new table is created.
+- Executing a function statement creates a closure object. (i.e. executing the statement function () …​ end, not calling a defined function)
+- Vararg functions (function(v, …​) end) create a table for the ellipsis each time the function is called (in Lua prior to version 5.2, or if not using LuaJIT).
+- dofile() and dostring()
+- Userdata objects
+
+There are many cases where you can avoid creating new objects and instead reuse the ones you already have. For example. The following is common at the end of each update():
+
+```lua
+-- Reset velocity
+self.velocity = vmath.vector3()
+```
+It’s easy to forget that each call to vmath.vector3() creates a new object. Let’s find out how much memory one vector3 uses:
+
+```lua
+print(collectgarbage("count") * 1024)       -- 88634
+local v = vmath.vector3()
+print(collectgarbage("count") * 1024)       -- 88704. 70 bytes in total has been allocated
+```
+
+70 bytes has been added between the calls to collectgarbage(), but this includes allocations for more than the vector3 object. Each printing of the result from collectgarbage() builds a string which in itself adds 22 bytes of garbage:
+
+```lua
+print(collectgarbage("count") * 1024)       -- 88611
+print(collectgarbage("count") * 1024)       -- 88633. 22 bytes allocated
+```
+
+So a vector3 weighs in at 70-22=48 bytes. That is not much, but if you create one each frame in a 60 FPS game it’s suddenly 2.8 kB of garbage per second. With 360 script components that each create one vector3 every frame we’re looking at 1 MB of garbage generated per second. The numbers can add upp very quickly. When the Lua runtime collects garbage it may eat up many precious milliseconds—​especially on mobile platforms.
+
+One way to avoid allocations is to create a vector3 and then keep working with the same object. For instance, to reset a vector3 we can use the following construct:
+
+```lua
+-- Instead of doing self.velocity = vmath.vector3() which creates a new object
+-- we zero an existing velocity vector object's components
+self.velocity.x = 0
+self.velocity.y = 0
+self.velocity.z = 0
+```
+The default garbage collecting scheme may not be optimal for some time critical applications. If you see stutter in your game or app, you might want to tune how Lua collects garbage through the collectgarbage() Lua function. You can, for instance, run the collector for a short time every frame with a low "step" value. To get an idea how much memory your game or app is eating, you can print the current amount of garbage bytes with:
+```lua
+print(collectgarbage("count") * 1024)
+```
+
+## Best practices
+
+A common implementation design consideration is how to structure code for shared behaviors. Several approaches are possible.
+
+Behaviors in a module
+
+![Module](http://www.defold.com/static/images/lua/lua_module.png)
+
+Encapsulating a behavior in a module allows you to easily share code between different game objects’ script components (and GUI scripts). When writing module functions it is generally best to write strictly functional code. There are cases where stored state or side effects is a necessity (or leads to cleaner design). If you have to store internal state in the module, be aware that components share Lua contexts. See the Modules documentation for details.
+
+Also, even if it is possible to have module code directly modify the internals of a game object (by passing "self" to a module function) it is strongly disencouraged to do so since you create very tight coupling.
+
+A helper game object with encapsulated behavior
+
+![Helper](http://www.defold.com/static/images/lua/lua_helper.png)
+
+Just like you can contain script code in a Lua module, you can contained it in a game object with a script component. The difference is that if you contain it in a game object and you communicate with it strictly through message passing.
+
+Grouping game object with helper behavior object inside a collection
+
+![Collection](http://www.defold.com/static/images/lua/lua_collection.png)
+
+In this design you can create a behavior game object that automatically acts upon another target game object, either by a predefined name (the user has to rename the target game object to match), or through a go.property() URL that points to the target game object.
+
+The benefit with this setup is that you can drop a behavior game object into a collection containing the target object. Zero additional code is needed.
+
+In situations where you need to manage large quantities of game objects, this design is not preferable since the behavior object is duplicated for each instance and each object will cost memory.
 
