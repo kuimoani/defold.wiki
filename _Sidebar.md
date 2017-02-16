@@ -1,5 +1,5 @@
 # GETTING STARTED
 * [Introduction](Introduction)
-* Scene editing
-* Workflow
-* Lua in Defold
+* [Scene editing](Scene editing)
+* [Workflow](Workflow)
+* [Lua in Defold](Lua in Defold)
