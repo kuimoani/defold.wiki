@@ -27,51 +27,58 @@ Defold는 에셋이 사용되는 방식을 추적하여 효과적으로 리펙�
 
 만약 외부 에디터(OS X의 Finder나 Windows의 Explorer나 Shell같은)로 파일의 이름을 바꾸거나 이동시킨다면 자동 리펙토링 메커니즘은 동작하지 않을 것입니다. Defold 에디터 외부에서 파일 작업을 한다면 에셋과 연결된 참조가 깨질 수도 있다는 것에 주의 바랍니다.
 
-Collaboration
-
+## Collaboration
 Defold is built on a foundation intended for intense collaboration. Multiple team members can work in parallel on the same content with very little friction. Defold is built upon Git that is designed for distributed collaborative work. Git is an extremely powerful tool that allows for a wide range of workflows and Defold uses it to provide simple and powerful functionality.
 
-When you start working on a project for the first time (by selecting File > Open Project), Defold will ask you to create a new local branch for the project.
+When you start working on a project for the first time (by selecting **File > Open Project**), Defold will ask you to create a new local branch for the project.
 
-New branch
-Click New branch and name the branch. Defold then creates a complete local clone of the project structure, as it exists on the project server. The branches that you create only exist on your computer. You can have as many or as few of them as you like, and you can create new ones and delete old ones at will.
+![New branch](http://www.defold.com/static/images/workflow/workflow_new_branch.png)
+
+Click **New branch** and name the branch. Defold then creates a complete local clone of the project structure, as it exists on the project server. The branches that you create only exist on your computer. You can have as many or as few of them as you like, and you can create new ones and delete old ones at will.
 
 When you start working and save changes you made to the project, these changes will be stored inside the current branch. No one else sees them until you Synchronize your branch with the server repository.
 
-Synchronizing
+#### Synchronizing
 
 Synchronizing your project branch means that it is brought in sync with the project as it looks on the master branch on the server. Whatever changes that has been made on the server are pulled to your branch and whatever changes that you have made to your local branch are pushed to the server repository.
 
-When you have done some work in your current branch that you wish to share with the rest of the project team, you select File > Synchronize. This brings up a window where you can inspect your changes and write a useful commit message:
+When you have done some work in your current branch that you wish to share with the rest of the project team, you select **File > Synchronize**. This brings up a window where you can inspect your changes and write a useful commit message:
 
-Commit changes
+![Commit changes](http://www.defold.com/static/images/workflow/workflow_commit.png)
+
 All files that are either changed, added or deleted from the project are listed in the top pane of the window. Each file carry an annotation:
 
-[M]
+** [M] **
 The file has been modified in your branch.
-[A]
+** [A] **
 The file has been added to your branch.
-[D]
+** [D] **
 The file has been deleted from your branch.
+
 To inspect the changes that has been done to a file, simply double click the file in the commit-list to open the Compare window:
 
-Compare changes
+![Compare changes](http://www.defold.com/static/images/workflow/workflow_compare_script.png)
+
 The window shows two versions of the file (in case of a modified file. Added or deleted files view differently). On the left hand side is the file as it looked on the server when you last synchronized. The right hand side shows your local version. Any differences are clearly highlighted so you can quickly review them.
 
 The built in file comparison tool works on text files only. However, since Defold stores all working files (game objects, collections, atlases etc etc) in easily understandable JSON files, you can often figure out the meaning of the changes that has been made to such files:
 
-Compare Gameobject
-Resolving conflicts
+![Compare Gameobject](http://www.defold.com/static/images/workflow/workflow_compare_gameobject.png)
 
+
+#### Resolving conflicts
 If you are working in a team, chances are that another branch have been synchronized to the server repository while you were working on your branch. Some other team member (or yourself for that matter, but on a different branch) might have previously pushed changes to the very files you are about to push to the server.
 
 This is often not a problem and most such conflicts can be automatically resolved. However, if your changes are done in the exact same positions in the working files as the changes on the server, Defold will signal a warning and ask for your help to resolve the conflict.
 
-Resolve Conflict
+![Resolve Conflict](http://www.defold.com/static/images/workflow/workflow_resolve_conflict.png)
+
 Select whether you want to keep your version (select "Yours") or the version on the server (select "Theirs"). To view the conflicts, double click the file to open a compare window where the conflicts are highlighted:
 
-The editor does not allow you to pick changes from the two conflicting files. If you need to do this you can perform the Git operations from the command line and use a separate merge tool.
-Compare conflicting files
+![Compare conflicting files](http://www.defold.com/static/images/workflow/workflow_compare.png)
+
+> The editor does not allow you to pick changes from the two conflicting files. If you need to do this you can perform the Git operations from the command line and use a separate merge tool.
+
 External editors and tools
 
 Defold does not provide editing tools for drawing images, creating sound files or bone animation. Such assets need to be created outside of Defold in specialized tools. Defold is agnostic when it comes to what tools it prefers. Any image program that can produce PNG files will do, any sound program that can save WAV files will do and any program that can save or export Spine JSON files will do (refer to the Spine documentation for details).
