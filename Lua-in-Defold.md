@@ -233,7 +233,7 @@ print(1 .. 2) --> "12"
 ```
 
 ### Length
-단항 길이 연산자인 #은 문자열의 길이를 바이트 수로 나타냅니다. 테이블의 길이는 시퀀스의 길이로 나타내며, 인덱스 번호는 0이 아니라 1부터 색인됩니다. 주의: 만약 마지막 시퀀스가 nil값이라면 선행 시퀀스의 인덱스가 길이가 됩니다.
+단항 길이 연산자인 #은 문자열의 길이를 바이트 수로 계산합니다. 테이블의 길이는 시퀀스의 갯수로 계산되며, 인덱스 번호는 0이 아니라 1부터 색인됩니다. 주의: 만약 마지막 시퀀스가 nil값이라면 선행 시퀀스의 인덱스가 길이가 됩니다.
 ```
 s = "donkey"
 print(#s) --> 6
@@ -247,6 +247,223 @@ print(#u) --> 0
 v = { "a", "b", nil }
 print(#v) --> 2
 ```
+
+## Flow control (흐름제어)
+Lua는 일반적인 흐름제어를 제공합니다.
+
+### if then else
+조건을 테스트할 때, 조건이 true이면 then구문을 실행하고, 그렇지 않으면 (선택적으로) else구문을 실행합니다. if문을 중첩하는 대신 elseif 구문을 사용할 수 있습니다. 이것은 Lua가 가지고 있지 않은 switch문을 대체합니다.
+```
+a = 5
+b = 4
+
+if a < b then
+    print("a는 b보다 작습니다.")
+end
+
+if a == '1' then
+    print("a는 1이다.")
+elseif a == '2' then
+    print("a는 2이다.")
+elseif a == '3' then
+    print("a는 3이다.")
+else
+    print("이게 뭔지 모르겠어...")
+end
+```
+
+### while
+조건이 true일 동안 구간을 반복 실행합니다.
+```
+weekdays = {"Sunday", "Monday", "Tuesday", "Wednesday",
+            "Thursday", "Friday", "Saturday"}
+
+-- Print each weekday
+i = 1
+while weekdays[i] do
+    print(weekdays[i])
+    i = i + 1
+end
+```
+
+### repeat until
+조건이 true일때까지 구간이 반복됩니다. 이 조건은 구간 뒤에 계산되므로 적어도 한 번은 실행 됩니다.
+```
+weekdays = {"Sunday", "Monday", "Tuesday", "Wednesday",
+            "Thursday", "Friday", "Saturday"}
+
+-- Print each weekday
+i = 0
+repeat
+    i = i + 1
+    print(weekdays[i])
+until weekdays[i] == "Saturday"
+```
+
+### for
+Lua는 for반복문을 위해 numeric과 generic 방식이 있습니다. numeric은 2나 3 같은 숫자값을 취하는 반면, generic은 iterator 함수에 의해 모든 값들을 반복순환하며 반환합니다.
+```
+-- 1에서 10까지 숫자 출력하기
+for i = 1, 10 do
+    print(i)
+end
+
+-- 1에서 10까지 2씩 건너뛰며 숫자 출력하기
+for i = 1, 10, 2 do
+    print(i)
+end
+
+-- 10에서 1까지 출력하기
+for i=10, 1, -1 do
+    print(i)
+end
+
+t = { "a", "b", "c", "d" }
+-- 시퀀스를 반복하며 값 출력하기
+for i, v in ipairs(t) do
+    print(v)
+end
+```
+
+### break and return
+break구문은 for, while, repeat같은 반복문 블록 안에서 빠져나올 때 사용됩니다. return구문은 함수가 값을 반환하거나 실행을 끝내야 할 때 사용됩니다. break와 return은 블록에서 마지막 명령어로 사용되어야 합니다.
+```
+a = 1
+while true do
+    a = a + 1
+    if a >= 100 then
+        break
+    end
+end
+
+function my_add(a, b)
+    return a + b
+end
+
+print(my_add(10, 12)) --> 22
+```
+
+## Locals, globals and lexical scoping
+모든 변수는 기본적으로 global 변수이며 Lua 런타임 컨텍스트의 모든 곳에서 접근 할 수 있습니다. 아니면 명확하게 현재 범위에서만 접근 할 수 있게 local 변수를 선언 할 수도 있습니다.
+
+Lua는 소스 파일에 따라 분리된 영역을 가지고 있습니다. 한 파일에서 최상위 레벨의 local변수 선언은 Lua 스크립트 파일의 local 변수임을 의미합니다. 각 함수는 또다른 중첩 영역을 생성하며 각 제어 구조 블록은 추가적인 영역을 생성합니다. do와 end 키워드를 사용하여 명확한 별도 영역을 만들 수도 있습니다. Lua는 언어적인 영역(lexical scope)를 가지고 있으며 이는 둘러싸인 영역으로부터 local변수에 모든 접근을 할 수 있다는 것을 의미합니다. local변수는 사용하기 전에 선언부터 해야함을 알아두기 바랍니다.
+
+```
+function my_func(a, b)
+    -- 'a'와 'b'는 이 함수의 local변수이며 이 영역 안에서 사용 가능합니다.
+    do
+        local x = 1
+    end
+
+    print(x) --> nil. 'x'는 do-end구문 안에서 선언되었으므로 사용할 수 없습니다.
+    print(foo) --> nil. 'foo'는 'my_func'이후에 선언되었습니다.
+    print(foo_global) --> "value 2"
+end
+
+local foo = "value 1"
+foo_global = "value 2"
+
+print(foo) --> "value 1". 'foo'는 선언 이후이고 최상위 영역에 있으므로 사용가능합니다.
+```
+스크립트 파일에서 local함수를 선언하는 것은(일반적으로 좋은 방법입니다.) 코드의 순서를 주의깊게 살펴볼 필요가 있습니다. 서로 호출되는 함수가 필요할 경우엔 전방선언(forward declarations)이 필요할 수도 있습니다.
+```
+local func2 -- 'func2'를 전방선언함
+
+local function func1(a)
+    print("func1")
+    func2(a)
+end
+
+function func2(a) -- or func2 = function(a)
+    print("func2")
+    if a < 10 then
+        func1(a + 1)
+    end
+end
+
+function init(self)
+    func1(1)
+end
+```
+만약 다른 함수에 둘러싸인 함수를 만든다면, 안쪽 함수 역시  local 변수들에 모든 접근이 가능합니다. 이 방식은 다양한 생성자를 만드는데 매우 유용합니다.
+```
+function create_counter(x)
+    -- 'x'는 'create_counter'함수의 로컬변수입니다.
+    return function()
+        x = x + 1
+        return x
+    end
+end
+
+count1 = create_counter(10)
+count2 = create_counter(20)
+print(count1()) --> 11
+print(count2()) --> 21
+print(count1()) --> 12
+```
+### Variable shadowing
+같은 이름으로 재선언된 변수는 그림자효과가 발생하게 되어 재설정됩니다.
+```
+my_global = "global"
+print(my_global) -->"global"
+
+local v = "local"
+print(v) --> "local"
+
+local function test(v)
+    print(v)
+end
+
+function init(self)
+    v = "apple"
+    print(v) --> "apple"
+    test("banana") --> "banana"
+end
+```
+
+## Coroutines
+함수는 처음부터 끝까지 실행되며 중간에 멈출 방법이 없지만, 코루틴은 편리한 방법으로 그것을 가능하게 합니다. 만약 게임 오브젝트의 y좌표를 특정한 위치로 이동시키며 프레임마다 애니메이션 효과를 줘야 한다고 생각해봅시다. 아래에서 보는 것 처럼 update() 함수를 활용하여 이 문제를 해결 할 수 있지만 코루틴을 사용하여 쉬운 방법으로 더 확장 할 수도 있습니다. 모든 상태값은 코루틴 안에 저장됩니다.
+
+코루틴에서 yield가 호출될 때 제어권이 호출자에게 반환되지만 실행 지점이 기억되어 나중에 계속 실행되게 됩니다.
+```
+-- 이것이 바로 우리의 코루틴!
+local function sequence(self)
+    coroutine.yield(120)
+    coroutine.yield(320)
+    coroutine.yield(510)
+    coroutine.yield(240)
+    return 440 -- 마지막 값을 반환한다.
+end
+
+function init(self)
+    self.co = coroutine.create(sequence) -- 코루틴을 생성하여 'self.co'를 스레드 오브젝트로 만든다.
+    go.set_position(vmath.vector3(100, 0, 0)) -- 위치 초기화하기
+end
+
+function update(self, dt)
+    local status, y_pos = coroutine.resume(self.co, self) -- 코루틴을 재실행한다.
+    if status then
+        -- 코루틴이 아직 살아 있다면 yield가 새 위치값을 반환할 것이다.
+        go.set_position(vmath.vector3(100, y_pos, 0))
+    end
+end
+```
+
+## Defold scripts
+Defold 에디터는 Lua 스크립팅을 위해 문법 컬러링과 자동완성 기능을 지원합니다. Defold 함수 이름을 완성시키기 위해 Ctrl+Space를 누르면 입력중인 함수명에 알맞은 함수 목록을 보여줍니다.
+
+![Auto completion](http://www.defold.com/static/images/lua/lua_completion.png)
+Defold의 Lua 스크립트는 3가지 형식으로 구분되며, 각각 다른 Defold 라이브러리를 사용할 수 있습니다.
+
+### Logic scripts
+Extension .script. Run by script components in game objects. Logic scripts are usually used to control game objects and the logic that binds the game together with level loading, game rules and so forth. Logic scripts has access to all Defold library functions except GUI and Render functions.
+
+### GUI scripts
+Extension .guiscript. Run by GUI components and usually contains the logic required to display GUI elements like heads up displays, menus etc. GUI scripts has access to the GUI library functions.
+
+### Render scripts
+Extension .renderscript. Run by the rendering pipeline and contains the logic required to render all app/game graphics each frame. Render scripts has access to the Render library functions.
+
 
 
 
