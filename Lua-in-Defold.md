@@ -623,79 +623,76 @@ print((os.clock() - t) * 1000)
 
 os.clock()에서 반환 된 값 (프로그램의 CPU시간(초))을 사용하여 의심스러운 코드를 벤치 마크하시기 바랍니다.
 
-## Memory and garbage collection(메모리와 가비지컬렉션)
-Lua’s garbage collection runs automatically in the background by default and reclaims memory that the Lua runtime has allocated. Collecting lots of garbage can be a time consuming task so it is good to keep down the number of objects that needs to be garbage collected:
+## Memory and garbage collection(메모리와 가비지 컬렉션)
+Lua의 가비지 컬렉션은 기본적으로 백그라운드에서 자동적으로 실행되며 Lua런타임이 할당한 메모리를 회수합니다. 많은 가비지를 수집하는 것은 시간을 꽤 소모하는 작업이 될 수 있으므로 오브젝트의 수를 필요한 만큼만 유지하는 것이 좋습니다:
 
-- Local variables are in themselves free and will not generate garbage. (i.e. local v = 42)
-- Each new unique string creates a new object. Writing local s = "some_string" will create a new object and assign s to it. The local s itself will not generate garbage, but the string object will. Using the same string multiple times adds no additional memory cost.
-- Each time a table constructor is executed ({ …​ }) a new table is created.
-- Executing a function statement creates a closure object. (i.e. executing the statement function () …​ end, not calling a defined function)
-- Vararg functions (function(v, …​) end) create a table for the ellipsis each time the function is called (in Lua prior to version 5.2, or if not using LuaJIT).
-- dofile() and dostring()
-- Userdata objects
+- local 변수는 스스로 해제되며 가비지를 생성하지 않습니다. (예: ``local v = 42``)
+- 각각의 새로운 고유한 문자열은 새로운 오브젝트를 생성합니다. ``local s = "some_string"`` 는 새 오브젝트를 생성하고 ``s``에 할당합니다. ``local s`` 는 가비지를 생성하지는 않지만 문자열 오브젝트는 가비지를 생성합니다. 동일한 문자열을 여러번 사용하는 것은 메모리 비용이 추가되지 않습니다.
+- ``{ …​ }``로 테이블 생성자가 실행될 때마다 새 테이블이 생성됩니다.
+- function 구문을 실행하면 클로저 오브젝트(closure object)가 생성됩니다. (즉 정의된 함수를 호출하는 것이 아니라 ``function() ... end`` 구문을 실행함)
+- ``function(v, …​) end``와 같이 인자의 수가 가변인 함수(Vararg functions)는 함수가 호출될 때마다 인자값을 담는 테이블을 생성합니다. (Lua 5.2 이전 버전 혹은 LuaJIT을 사용하지 않을 경우)
+- 파일을 다루거나 문자열을 다루는 함수들
+- Userdata 오브젝트
 
-There are many cases where you can avoid creating new objects and instead reuse the ones you already have. For example. The following is common at the end of each update():
+새로운 오브젝트를 생성하지 않고 이미 만들어진 오브젝트를 재사용할 수 있는 방법이 많이 있습니다. 아래는 update() 함수의 끝부분에 나타나는 일반적인 실수에 대한 예제입니다:
 
 ```lua
--- Reset velocity
+-- 속도 초기화 하기
 self.velocity = vmath.vector3()
 ```
-It’s easy to forget that each call to vmath.vector3() creates a new object. Let’s find out how much memory one vector3 uses:
+종종 vmath.vector3()가 호출될 때 새로운 오브젝트가 생성된다는 것을 깜빡하기 쉽습니다. vector3가 사용하는 메모리의 양을 한 번 알아 봅시다:
 
 ```lua
 print(collectgarbage("count") * 1024)       -- 88634
 local v = vmath.vector3()
-print(collectgarbage("count") * 1024)       -- 88704. 70 bytes in total has been allocated
+print(collectgarbage("count") * 1024)       -- 총 88704. 70바이트가 할당됨
 ```
 
-70 bytes has been added between the calls to collectgarbage(), but this includes allocations for more than the vector3 object. Each printing of the result from collectgarbage() builds a string which in itself adds 22 bytes of garbage:
+collectgarbage()함수 사이에 약 70바이트가 추가되었지만 이는 순수한 vector3 오브젝트보다 더 많이 할당되었습니다. collectgarbage()함수의 결과를 출력할 문자열을 만드는데 가비지의 약 22바이트가 추가되었습니다.
 
 ```lua
 print(collectgarbage("count") * 1024)       -- 88611
-print(collectgarbage("count") * 1024)       -- 88633. 22 bytes allocated
+print(collectgarbage("count") * 1024)       -- 88633. 22바이트가 할당됨
 ```
 
-So a vector3 weighs in at 70-22=48 bytes. That is not much, but if you create one each frame in a 60 FPS game it’s suddenly 2.8 kB of garbage per second. With 360 script components that each create one vector3 every frame we’re looking at 1 MB of garbage generated per second. The numbers can add upp very quickly. When the Lua runtime collects garbage it may eat up many precious milliseconds—​especially on mobile platforms.
+따라서 vector3는 70-22=48 byte입니다. 많은 양은 아니지만 60FPS의 게임에서 매 프레임마다 생성한다면 갑자기 초당 2.8kb의 가비지가 생기게 됩니다. 매 프레임마다 하나의 vector3를 생성하는 스크립트 컴포넌트를 360개 사용한다면 초당 1MB씩 생성되는 가비지를 만나게 될 수도 있습니다.  이 가비지는 매우 빠르게 누적 증가하게 되어 Lua 런타임이 가비지를 수집하게 될 때, 특히 모바일 플랫폼에서 매우 소중한 시간들을 잡아먹어 버릴 수 있습니다.
 
-One way to avoid allocations is to create a vector3 and then keep working with the same object. For instance, to reset a vector3 we can use the following construct:
+vector3가 생성되는 것을 피하는 방법은 동일한 오브젝트를 유지하는 것입니다. 예를 들어, vector3를 초기화 하기 위해 아래의 방법을 사용할 수 있습니다:
 
 ```lua
--- Instead of doing self.velocity = vmath.vector3() which creates a new object
--- we zero an existing velocity vector object's components
+-- 새로운 객체가 생성되는 self.velocity = vmath.vector3() 대신에
+-- 이미 존재하는 vector 객체의 값을 0으로 셋팅하자
 self.velocity.x = 0
 self.velocity.y = 0
 self.velocity.z = 0
 ```
-The default garbage collecting scheme may not be optimal for some time critical applications. If you see stutter in your game or app, you might want to tune how Lua collects garbage through the collectgarbage() Lua function. You can, for instance, run the collector for a short time every frame with a low "step" value. To get an idea how much memory your game or app is eating, you can print the current amount of garbage bytes with:
+
+시간이 중요한 일부 프로그램의 경우는 기본적인 가비지 수집 방식이 최적의 방법이 아닐 수도 있습니다. 만약 게임이 버벅인다면 collectgarbage() 함수를 활용해 Lua의 가비지 수집 방식을 조정할 수 있습니다. 예를 들어, 낮은 "step" 값으로 매 프레임 마다 짧은 시간에 가비지 컬렉터를 실행 할 수 있습니다. 게임이나 앱이 얼마나 많은 메모리를 먹고 있는지 알기 위해 현재 가비지의 양을 아래 방법으로 출력할 수 있습니다:
+
 ```lua
 print(collectgarbage("count") * 1024)
 ```
 
 ## Best practices
+일반적인 구현 및 설계의 고려사항은 공유된 동작(Behaviors)을 위한 코드를 구조화 하는데 있습니다. 여기에는 여러가지 접근 방법이 있습니다.
 
-A common implementation design consideration is how to structure code for shared behaviors. Several approaches are possible.
-
-Behaviors in a module
-
+#### Behaviors in a module (모듈에서 동작을 사용하기)
 ![Module](http://www.defold.com/static/images/lua/lua_module.png)
 
-Encapsulating a behavior in a module allows you to easily share code between different game objects’ script components (and GUI scripts). When writing module functions it is generally best to write strictly functional code. There are cases where stored state or side effects is a necessity (or leads to cleaner design). If you have to store internal state in the module, be aware that components share Lua contexts. See the Modules documentation for details.
+모듈에서의 캡슐화 된 동작은 각기 다른 게임 오브젝트의 스크립트 컴포넌트(GUI스크립트 포함) 간에 쉽게 코드를 공유할 수 있게 해 줍니다. 모듈에 함수를 작성하는 것은 엄격하게 기능적인 코드를 작성하는 것이 일반적인 최선의 방법입니다. 저장된 상태 또는 부작용이 필수적인 경우(또는 깔끔한 설계를 이끄는 경우)가 있습니다. 만약 모듈에서 내부 상태값을 저장해야 한다면 컴포넌트들은 Lua컨텍스트를 공유한다는 것을 알아두기 바랍니다. 자세한 것은 모듈에 관한 문서를 참고 바랍니다.
 
-Also, even if it is possible to have module code directly modify the internals of a game object (by passing "self" to a module function) it is strongly disencouraged to do so since you create very tight coupling.
+또한, 모듈 코드가 게임 오브젝트의 내부를 직접 수정하는 것이 가능하더라도 ("self"값을 모듈 함수에 전달하는 방법으로) 이 방법은 너무 강력한 결합(coupling)이 되므로 권장하지 않습니다.
 
-A helper game object with encapsulated behavior
-
+#### A helper game object with encapsulated behavior (캡슐화된 동작을 헬퍼 게임오브젝트로 사용하기)
 ![Helper](http://www.defold.com/static/images/lua/lua_helper.png)
 
-Just like you can contain script code in a Lua module, you can contained it in a game object with a script component. The difference is that if you contain it in a game object and you communicate with it strictly through message passing.
+Lua 모듈에 스크립트 코드를 추가할 수 있는 것 처럼, 스크립트 컴포넌트를 사용하여 게임 오브젝트에도 스크립트 코드를 추가할 수 있습니다. 차이점은 게임 오브젝트에 추가된다는 것과 이럴 경우 메세지 전달을 통해 엄격하게 통신해야 한다는 점이 다릅니다.
 
-Grouping game object with helper behavior object inside a collection
-
+#### Grouping game object with helper behavior object inside a collection (동작을 처리하는 헬퍼 게임오브젝트를 컬렉션에서 그룹화하여 사용하기)
 ![Collection](http://www.defold.com/static/images/lua/lua_collection.png)
 
-In this design you can create a behavior game object that automatically acts upon another target game object, either by a predefined name (the user has to rename the target game object to match), or through a go.property() URL that points to the target game object.
+이 설계방법에서는 미리 정의된 이름으로(사용자가 직접 대상 게임 오브젝트의 이름을 일치시켜야함) 혹은 go.property() URL을 통해 다른 대상의 게임 오브젝트를 자동으로 실행하는 동작 게임 오브젝트(behavior game object)를 생성할 수 있습니다. 
 
-The benefit with this setup is that you can drop a behavior game object into a collection containing the target object. Zero additional code is needed.
+이 방식의 이점으로는 동작 게임 오브젝트를 대상 오브젝트(target object)가 포함된 컬렉션에 그냥 떨구기만 하면 된다는 것입니다. 추가 코드가 필요 없습니다.
 
-In situations where you need to manage large quantities of game objects, this design is not preferable since the behavior object is duplicated for each instance and each object will cost memory.
-
+많은 수의 게임 오브젝트를 관리해야하는 상황에서는 동작 오브젝트가 복제되고 각 오브젝트가 메모리를 소모하므로 이 설계는 바람직 하지 않습니다.
