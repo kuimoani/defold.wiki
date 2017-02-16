@@ -1,3 +1,6 @@
+Manuals
+=================================
+
 ### GETTING STARTED
 * [Introduction](Introduction)
 * [Scene editing](Scene editing)
