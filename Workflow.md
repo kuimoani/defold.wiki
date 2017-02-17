@@ -129,3 +129,36 @@ Git 명령줄 도구에서는 에디터의 도움없이 수동적으로 명령�
 	git checkout <commit hash> <file path>
 
 원한다면 직접 워크플로우를 개선하여 팀 멤버간의 변경사항을 작업변경 즉시 가져오게 할 수도 있습니다. 두 명 이상의 실험적인 브랜치 작업환경이 필요한 경우 Git을 활용하는 것을 고려해 보시기 바랍니다. Git에 대한 자세한 설명은 http://git-scm.com 에 방문 바랍니다.
+
+## Line endings and Windows(개행문자와 윈도우)
+당신의 컴퓨터에서 텍스트 파일을 편집중에 **Return**키를 누르면, 보이지 않는 문자 시퀀스가 줄의 맨끝에 삽입됩니다.  다른 운영체제에서는 역사적인 이유로 인해 다른 시퀀스가 사용됩니다. 가장 일반적인 내용으로는...
+
+#### Unix and Mac OS X
+단일 Line Feed 문자 (LF, "\n", 0x0A 또는 십진수의 10)
+#### Windows
+Carriage Return 문자 다음으로 Line Feed 문자 (CR+LF, "\r\n", 0x0D0A)
+#### Mac OS 9 (and earlier)
+단일 Carriage Return 문자 (CR, "\r", 0x0D 또는 십진수의 13)
+
+> line ending에 대해 더 자세히 알고 싶다면,  https://ko.wikipedia.org/wiki/새줄_문자 를 참고하세요.
+
+팀에서 여러 운영체제를 사용하여 함께 작업하는 경우, 개행문자는 문제를 유발할 수 있습니다. Defold의 프로젝트뷰에서 새 파일을 생성하면 Unix 방식의 개행문자를 사용하므로 Defold에서만 텍스트 파일을 편집한다면 별 문제가 없지만 외부툴로 또 다른 개행문자를 사용하는 경우는 문제가 될 수 있습니다.
+
+한 팀원이 윈도우 운영체제를 사용하고 별도의 외부 툴로 Lua 스크립트를 편집하여 윈도우용 개행문자를 사용했다고 가정해 봅시다. 이후에 그 팀원은 Defold Lua 에디터로 그 스크립트 파일을 열어봤지만 눈으로 보기엔 별 문제가 없어 보여 즉시 서버 레포지토리로 변경사항을 동기화 시킵니다.
+
+한편, Mac OS X를 사용중인 다른 팀원이 동일한 파일을 열어 편집하고 있습니다. 일반적으로두 팀원간의 변경작업이 완료되면 스크립트 파일의 동일하지 않은 부분만 Git이 자동적으로 충돌을 해결하고 병합하는게 보통입니다. 하지만 두번째 팀원이 동기화 작업후 Defold가 충돌을 감지하고  파일을 더블클릭하여 비교창을 띄워보면, 모든 줄마다 충돌에 대한 하이라이트가 표시되게 됩니다:
+
+![Line endings conflict](http://www.defold.com/static/images/workflow/workflow_line_endings_conflict.png)
+
+두 파일의 개행문자가 서로 다르게 인코딩되었기 때문에 발생한 문제입니다. 한쪽은 **LF**를 개행문자로 사용했고 다른 한쪽은 **CR+LF**를 개행문자로 사용했기 때문에 각 줄마다 충돌이 발생했고 이 문제를 해결해야만 합니다. 팀원들이 외부 툴들을 자주 사용한다면 개행문자 충돌은 매 번 발생할 수 있습니다.
+
+#### Line endings in Defold(디폴드의 개행문자)
+Defold는 개행문자를 볼 수 있거나 변경할 수 있는 도구를 내장하고 있습니다. **File > Preferences…** 메뉴를 선택하여 환경설정(preferences)에서 공백문자(whitespace)가 보이게 켤 수 있습니다:
+
+![Configure show whitespace](http://www.defold.com/static/images/workflow/workflow_config_show_whitespace.png)
+
+이 셋팅은 에디터에서 **LF, CR, Space, Tab**과 같은 모든 공백문자를 나타나게 합니다:
+
+![Visible whitespace](http://www.defold.com/static/images/workflow/workflow_visible_whitespace.png)
+
+또한 **File > Convert Line Delimiters To > …** 메뉴 옵션을 통해서 현재 열린 파일을 셋팅하기 위해 원하는 구분기호(delimiter)의 종류를 선택할 수 있습니다.
