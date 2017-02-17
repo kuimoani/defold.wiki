@@ -288,6 +288,34 @@ function on_message(self, message_id, message, sender)
 end
 ```
 
+## Child-parent vs. collection-object hierarchies (부모-자식 계층구조와 컬렉션-오브젝트 계층구조 비교하기)
+우리는 경로(path)를 통한 오브젝트 주소 지정이 Defold에서 정적(static)이라는 것을 알았으며 이는 게임 로직을 코딩할 때 항상 오브젝트 id의 무결성을 신뢰해도 된다는 것을 의미합니다.
+
+오브젝트간의 부모-자식 계층구조는 오브젝트가 어떻게 변형(transformations)에 반응하는지 영향을 주는 동적인 관계(dynamic relation)입니다. 오브젝트에 적용되는 모든 변형은 이 오브젝트의 자식들에게도 적용됩니다. "set_parent" 메세지를 보내는 것으로 런타임시 오브젝트 부모를 변경할 수 있습니다.
+
+```lua
+local parent = go.get_id("tree")
+msg.post(".", "set_parent", { parent_id = parent })
+```
+
+부모-자식 계층구조는 에디터에서 설정할 수도 있으며 여전히 동적인 (dynamic) 상태입니다. 예를 들어, 하트가 달린 나무를 만들어 봅시다. 이는 "tree" 오브젝트와 몇 개의 "heart" 오브젝트로 구성되어 있습니다. 또한 나무가 살아가는데 필요한 "pot"도 있습니다. 우선 이 오브젝트들을 부모와 자식관계로 만들기 위해 "hearttree"라고 불리우는 컬렉션에 오브젝트들을 배치합니다. 그리고 나서 "heart" 오브젝트를 "tree" 오브젝트에 드래그 하여 간단히 자식객체로 만들 수 있습니다. 
+
+![Heart tree](http://www.defold.com/static/images/message_passing/editor_heart_tree.png)
+
+나무에 하트 자식들을 만듬으로써, 마치 나무 오브젝트의 일부분인 것 처럼 나무에 주는 모든 변형이  하트들에게 영향을 주게 됩니다. 따라서 나무를 앞뒤로 움직이게 애니메이션 처리를 하면 하트들도 따라서 움직이게 됩니다.
+
+> "hearttree" 컬렉션 내의 하트 오브젝트에 대한 경로는 우리가 설정한 동적인 부모-자식 관계에 의해 영향을 받지 않습니다.
+
+> /hearttree/heart1 ("/hearttree/tree/heart1"가 아님)
+/hearttree/heart2
+/hearttree/heart3
+/hearttree/heart4
+
+> 부모-자식 관계는 컬렉션 계층구조 내의 오브젝트 주소와 별개입니다. 따라서, 부모-자식 관계는 결코 오브젝트의 URL에 반영되지 않습니다.
+
+
+
+
 
 
 
