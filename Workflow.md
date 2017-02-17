@@ -120,8 +120,6 @@ Defold는 Git을 사용하여 모든 파일들의 버전 추적을 간단하고 
 	* 병합시 충돌이 발생하면(conflicts), 이 문제를 해결하라는 창이 뜸(resolve)
 	* 마지막으로, 변경사항이 원격 레포지토리로 전송됨(push)
 
-The Git command line tool can be used to perform manual operations that the editor does not support. For instance, you can inspect the commit history of the repository:
-
 Git 명령줄 도구에서는 에디터의 도움없이 수동적으로 명령을 수행할 수도 있습니다. 예를 들어, 레포지토리의 커밋 히스토리를 추적하려면:
 
 	git log
