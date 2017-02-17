@@ -130,7 +130,7 @@ Git 명령줄 도구에서는 에디터의 도움없이 수동적으로 명령�
 
 원한다면 직접 워크플로우를 개선하여 팀 멤버간의 변경사항을 작업변경 즉시 가져오게 할 수도 있습니다. 두 명 이상의 실험적인 브랜치 작업환경이 필요한 경우 Git을 활용하는 것을 고려해 보시기 바랍니다. Git에 대한 자세한 설명은 http://git-scm.com 에 방문 바랍니다.
 
-## Line endings and Windows(개행문자와 윈도우)
+## Line endings and Windows(줄바꿈과 윈도우)
 당신의 컴퓨터에서 텍스트 파일을 편집중에 **Return**키를 누르면, 보이지 않는 문자 시퀀스가 줄의 맨끝에 삽입됩니다.  다른 운영체제에서는 역사적인 이유로 인해 다른 시퀀스가 사용됩니다. 가장 일반적인 내용으로는...
 
 #### Unix and Mac OS X
@@ -140,9 +140,9 @@ Carriage Return 문자 다음으로 Line Feed 문자 (CR+LF, "\r\n", 0x0D0A)
 #### Mac OS 9 (and earlier)
 단일 Carriage Return 문자 (CR, "\r", 0x0D 또는 십진수의 13)
 
-> line ending에 대해 더 자세히 알고 싶다면,  https://ko.wikipedia.org/wiki/새줄_문자 를 참고하세요.
+> 줄바꿈(line ending)에 대해 더 자세히 알고 싶다면,  https://ko.wikipedia.org/wiki/새줄_문자 를 참고하세요.
 
-팀에서 여러 운영체제를 사용하여 함께 작업하는 경우, 개행문자는 문제를 유발할 수 있습니다. Defold의 프로젝트뷰에서 새 파일을 생성하면 Unix 방식의 개행문자를 사용하므로 Defold에서만 텍스트 파일을 편집한다면 별 문제가 없지만 외부툴로 또 다른 개행문자를 사용하는 경우는 문제가 될 수 있습니다.
+팀에서 여러 운영체제를 사용하여 함께 작업하는 경우, 줄바꿈 방식은 문제를 유발할 수 있습니다. Defold의 프로젝트뷰에서 새 파일을 생성하면 Unix 방식의 개행문자를 사용하므로 Defold에서만 텍스트 파일을 편집한다면 별 문제가 없지만 외부툴로 또 다른 개행문자를 사용하는 경우는 문제가 될 수 있습니다.
 
 한 팀원이 윈도우 운영체제를 사용하고 별도의 외부 툴로 Lua 스크립트를 편집하여 윈도우용 개행문자를 사용했다고 가정해 봅시다. 이후에 그 팀원은 Defold Lua 에디터로 그 스크립트 파일을 열어봤지만 눈으로 보기엔 별 문제가 없어 보여 즉시 서버 레포지토리로 변경사항을 동기화 시킵니다.
 
@@ -162,3 +162,46 @@ Defold는 개행문자를 볼 수 있거나 변경할 수 있는 도구를 내�
 ![Visible whitespace](http://www.defold.com/static/images/workflow/workflow_visible_whitespace.png)
 
 또한 **File > Convert Line Delimiters To > …** 메뉴 옵션을 통해서 현재 열린 파일을 셋팅하기 위해 원하는 구분기호(delimiter)의 종류를 선택할 수 있습니다.
+
+#### Make Git deal with line endings properly(Git이 줄바꿈을 잘 처리도록 만들기)
+Git은 여러가지 방법으로 줄바꿈을 처리하도록 구성할 수 있습니다:
+
+	$ git config --global core.autocrlf input
+	# OS X에서 줄바꿈을 제대로 하기 위해 Git 설정하기
+
+전역 Git 설정인 core.autocrlf는 파라미터를 한 개 가지는데:
+
+##### false
+기본값이며 Git이 파일의 줄바꿈을 다루지 않습니다. 당신은 **LF, CR+LF** 개행문자를 혼합하여 체크인 할 수 있으며 Git은 상관하지 않습니다. 여러 종류의 운영체제를 사용한다면 이 셋팅은 사용하지 않는 것이 좋습니다.
+
+##### true
+Git은 모든 텍스트 파일들을 처리합니다. 작업 디렉토리에 쓰여질 때 모든 **LF** 개행문자를 **CR+LF**로 바꾸고 다시 레포지토리로 체크인 할때는 **LF**로 되돌려 줍니다. 이 셋팅은 Windows 환경에서 유용합니다.
+
+##### input
+Git은 모든 텍스트 파일들을 처리합니다. 레포지토리로 체크인 할 때 모든 **CR+LF**를 **LF** 개행문자로 바꿔주며 체크아웃할때는 파일을 건드리지 않습니다. 이 셋팅은 Unix나 OS X 환경에서 유용합니다.
+
+레포지토리에 ".gitattributes" 파일을 생성하여 Git이 줄바꿈을 다루는 방법에 대해 더 세밀하게 제어할 수도 있습니다:
+
+	# 유저가 core.autocrlf 를 셋팅하지 않은 경우, 기본 동작 설정
+	* text=auto
+	
+	# 체크아웃시 항상 텍스트파일을 정규화하고 네이티브 줄바꿈 형식으로 변환할지에 대해 명시적으로 선언하기
+	*.c text
+	*.h text
+	*.sh eol=lf
+	*.lua text
+	*.py text
+	*.script text
+	*.gui_script text
+	*.go text
+	
+	# 수정되면 안되는 바이너리 파일들을 명시함
+	*.png binary
+	*.jpg binary
+	*.apk binary
+	*.ipa binary
+	*.jar binary
+	*.zip binary
+	*.ogg binary
+
+ ".gitattributes"에 관한 자세한 사항은 http://git-scm.com/book/ko/v2/Git맞춤-Git-Attributes 를 참고 바랍니다.
