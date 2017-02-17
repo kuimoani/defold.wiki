@@ -137,6 +137,7 @@ msg.post("/interface#gui", "update_minimap")
 
 **"#"**
 현재 스크립트를 가리키는 URL 약칭
+
 예를 들어:
 
 ```lua
