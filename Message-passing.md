@@ -77,6 +77,30 @@ msg.post("main:/level/enemy#brain", "hello")
 
 ![Message passing](http://www.defold.com/static/images/message_passing/message_passing.png)
 
+#### Message 1
+"knock" 메세지가 "hero" 스크립트 컴포넌트로부터 "enemy" 스크립트 컴포넌트로 전송됩니다. 이 두 오브젝트가 컬렉션 계층구조상 동일한 위치에 있다면 URL의 socket 부분("world", root, main collection 등등)도 동일하므로 이 부분을 생략해서 아래와 같이 쓸 수 있습니다:
+
+```lua
+-- "hero"의 스크립트 컴포넌트로부터 "enemy"의 스크립트 컴포넌트로 "knock" 전송하기
+msg.post("/level/enemy#brain", "knock")
+```
+
+URL의 socket부분을 지정하지 않으면, 이 메세지는 발신자가 동일한 socket의 수신자에게 전송되는 것으로 간주됩니다. Defold는 URL의 path 부분에서도 id의 일부를 생략 할 수 있습니다. "/"로 시작하는 path는 절대경로이며 항상 socket(일반적으로 main collection)의 root에서부터 시작되어 오브젝트의 id가 나타날 때 까지 완전히 계층적인 전체 경로(path)로 써야 합니다. "hero"와 "enemy"의 id가 각각 "/level/hero"와 "/level/enemy" 이기 때문에 "/level"을 생략하여 상대적 혹은 부분적인 id를 쓸 수 있습니다:
+
+```lua
+-- "hero"의 스크립트 컴포넌트로부터 "enemy"의 스크립트 컴포넌트로 "knock" 전송하기
+msg.post("enemy#brain", "knock")
+```
+
+앞부분에 "/"를 사용하여 "/enemy#brain" 처럼 쓰지 않도록 주의 바랍니다. 맨 앞에 "/"를 추가하면 "main" 컬렉션의 root에서 "enemy"라는 게임 오브젝트를 찾아보려 하겠지만 root에 이런 오브젝트는 존재하지 않습니다. 자, 이제는 URL의 fragment 부분을 생략하면 무슨일이 발생할까요?
+
+
+```lua
+-- "hero"의 스크립트 컴포넌트로부터 "enemy"로 "knock" 전송하기
+msg.post("enemy", "knock")
+```
+
+이것은 완벽히 유효합니다. 목적지 컴포넌트의 이름을 생략하면 이 메세지는 해당 게임 오브젝트에 있는 모든 컴포넌트들에게 브로드캐스트 됩니다. 브로드캐스팅은 성능을 떨어뜨리며 불명확성으로 인해 버그를 유발할 수도 있으므로 컴포넌트의 이름을 명확하게 지정하는 것을 권장합니다.
 
 
 
