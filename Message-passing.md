@@ -176,6 +176,120 @@ function on_message(self, message_id, message, sender)
 end
 ```
 
+## Message data
+msg.post()의 함수 형태는 다음과 같습니다.
+
+```lua
+msg.post(receiver, message_id[, message])
+```
+
+우리는 편의상 HUD의 모든 정보를 한번에 셋팅할 수 있는 한 개의 메세지를 추가해 보도록 하겠습니다. 메세지의 이름을 "set_stats"로 정하고 **메세지** 파라미터로 새로운 데이터를 첨부합니다:
+
+```lua
+-- 메세지로 table 데이터를 전송하기
+msg.post("hud#script", "set_stats", { score = 100, stars = 2, health = 4 })
+```
+
+이 호출은 추가적인 데이터와 함께 **메세지** 파라미터를 추가합니다. 이 인수는 선택적이며 중괄호 안에서 키-값 쌍으로 이루어진 Lua 테이블이어야 합니다. 거의 모든 자료형의 데이터가 Lua 테이블 메세지에 포함될 수 있습니다. 숫자형, 문자열형, 불린형, URL, 해쉬, 중첩 테이블 모두 전달 할 수 있지만 함수(function) 타입은 불가능합니다.
+
+```lua
+-- Send table data containing a nested table
+local invtable = { sword = true, shield = true, bow = true, arrows = 9 }
+local msgdata = { score = 100, stars = 2, health = 4, inventory = invtable }
+msg.post("hud#script", "set_stats", msgdata)
+```
+
+> **메세지** 파라미터 테이블의 크기에는 엄격한 제한사항이 있습니다. 이 제한은 2kb 까지입니다. 현재 테이블이 소모하는 정확한 메모리 사이즈를 알아내는 방법은 없지만, collectgarbage("count") 를 사용하여 테이블에 값을 삽입하기 전후를 따져서 메모리 사용량을 측정할 수 있습니다.
+
+## on_message()
+on_message() 함수는 3개의 파라미터를 가집니다. (게임 오브젝트 자신의 참조를 포함하는 "self"와는 별개로)
+
+#### message_id
+메세지의 이름입니다. 이 이름은 해쉬(hash)됩니다.
+
+#### message
+메세지의 데이터입니다. 이것은 Lua 테이블입니다.
+
+#### sender
+발신자의 전체 URL입니다.
+
+```lua
+function on_message(self, message_id, message, sender)
+    -- message id 출력하기
+    print(message_id)
+    -- message data 출력하기 (테이블이라 pprint를 사용했지!)
+    pprint(message)
+    -- sender 출력하기
+    print(sender)
+end
+```
+
+위 코드가 실행되면 콘솔창에 아래 내용이 출력됩니다:
+
+```
+DEBUG:SCRIPT: hash: [set_stats]
+DEBUG:SCRIPT:
+{
+  health = 4,
+  stars = 2,
+  score = 100,
+}
+DEBUG:SCRIPT: url: [main:/game_controller#script]
+```
+
+다음은 "hud" 게임 오브젝트가 어떤 방식으로 "set_stats"를 간단히 구현했는지 보여주는 예제입니다:
+
+```lua
+function init(self)
+        -- 하트10개 별10개로 GUI 노드를 복제함
+        self.heart_nodes = {}
+        self.star_nodes = {}
+        local heart_node = gui.get_node("heart")
+        local star_node = gui.get_node("star")
+
+        -- 쉽게 억세스 할 수 있게 모든 노드를 테이블에 저장함
+        table.insert(self.heart_nodes, heart_node)
+        -- 노드가 비활성화 된 채로 시작함
+        gui.set_enabled(heart_node, false)
+
+        for i = 1, 9 do
+                local clone = gui.clone(heart_node)
+                local pos = gui.get_position(heart_node)
+                pos.x = pos.x + i * 32
+                gui.set_position(clone, pos)
+                table.insert(self.heart_nodes, clone)
+                gui.set_enabled(clone, false)
+        end
+        table.insert(self.star_nodes, star_node)
+        gui.set_enabled(star_node, false)
+        for i = 1, 9 do
+                local clone = gui.clone(star_node)
+                local pos = gui.get_position(star_node)
+                pos.x = pos.x + i * 32
+                gui.set_position(clone, pos)
+                table.insert(self.star_nodes, clone)
+                gui.set_enabled(clone, false)
+        end
+end
+
+function on_message(self, message_id, message, sender)
+        if message_id == hash("set_stats") then
+                -- 점수 GUI노드를 업데이트하기
+                gui.set_text(gui.get_node("score"), message.score)
+                -- 하트 노드의 수만큼 활성화
+                for i = 1, message.health do
+                        gui.set_enabled(self.heart_nodes[i], true)
+                end
+                -- 별 노드의 수만큼 활성화
+                for i = 1, message.stars do
+                        gui.set_enabled(self.star_nodes[i], true)
+                end
+        end
+end
+```
+
+
+
 
 
 
