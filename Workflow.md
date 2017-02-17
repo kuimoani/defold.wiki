@@ -28,56 +28,55 @@ Defold는 에셋이 사용되는 방식을 추적하여 효과적으로 리펙�
 만약 외부 에디터(OS X의 Finder나 Windows의 Explorer나 Shell같은)로 파일의 이름을 바꾸거나 이동시킨다면 자동 리펙토링 메커니즘은 동작하지 않을 것입니다. Defold 에디터 외부에서 파일 작업을 한다면 에셋과 연결된 참조가 깨질 수도 있다는 것에 주의 바랍니다.
 
 ## Collaboration
-Defold is built on a foundation intended for intense collaboration. Multiple team members can work in parallel on the same content with very little friction. Defold is built upon Git that is designed for distributed collaborative work. Git is an extremely powerful tool that allows for a wide range of workflows and Defold uses it to provide simple and powerful functionality.
+Defold는 강력한 협업을 기반으로 개발되었습니다. 여러 팀의 멤버들은 같은 컨텐츠를 거의 마찰 없이 병렬적으로 작업 할 수 있습니다. Defold는 분산 협업 도구인 Git을 기반으로 설계되었습니다. Git은 광범위한 작업흐름도 다룰 수 있는 아주 강력한 도구입니다. Defold는 이 기능을 사용하여 간단하고도 강력한 기능을 제공합니다.
 
-When you start working on a project for the first time (by selecting **File > Open Project**), Defold will ask you to create a new local branch for the project.
+처음 프로젝트 작업을 시작하면 (**File > Open Project** 메뉴 선택), Defold는 이 프로젝트의 새로운 local branch를 생성할 것인지를 묻습니다.
 
 ![New branch](http://www.defold.com/static/images/workflow/workflow_new_branch.png)
 
-Click **New branch** and name the branch. Defold then creates a complete local clone of the project structure, as it exists on the project server. The branches that you create only exist on your computer. You can have as many or as few of them as you like, and you can create new ones and delete old ones at will.
+**New branch**를 클릭하여 branch의 이름을 정합니다. 그리고 나면 Defold는 프로젝트 서버에 존재하는것과 똑같은 프로젝트 구조의 완전한 복제품을 생성합니다.  생성된 branch는 당신의 컴퓨터에만 존재합니다. 당신은 원하는 만큼 많이 만들거나 줄일 수도 있으며, 새 것을 만들거나 오래된 것을 삭제 할 수도 있습니다.
 
-When you start working and save changes you made to the project, these changes will be stored inside the current branch. No one else sees them until you Synchronize your branch with the server repository.
+작업을 시작하고 프로젝트의 변경사항을 저장하면, 이 변경사항들은 현재 branch 안에 저장될 것입니다. 당신이 이 branch를 서버 레포지토리(repository)에 동기화(Synchronize)할 때까지 아무도 그 내용을 볼 수 없습니다.
 
 #### Synchronizing
+프로젝트 브랜치를 동기화하는 것은 서버의 마스터 브랜치(master branch)와 똑같이 만든다는 것을 의미합니다. 서버에서 변경된 사항은 무엇이든지 당신의 브랜치로 가져오며(pull) 당신의 로컬 브랜치에서 수정된 것이 무엇이든지 서버 레포지토리로 보냅니다(push).
 
-Synchronizing your project branch means that it is brought in sync with the project as it looks on the master branch on the server. Whatever changes that has been made on the server are pulled to your branch and whatever changes that you have made to your local branch are pushed to the server repository.
-
-When you have done some work in your current branch that you wish to share with the rest of the project team, you select **File > Synchronize**. This brings up a window where you can inspect your changes and write a useful commit message:
+다른 프로젝트 팀과 공유하는 당신의 현재 브랜치의 몇몇 작업을 막 끝냈다면, **File > Synchronize** 메뉴를 선택하여 변경사항을 점검하고 유용한 커밋 메세지를 입력할 수도 있습니다.
 
 ![Commit changes](http://www.defold.com/static/images/workflow/workflow_commit.png)
 
-All files that are either changed, added or deleted from the project are listed in the top pane of the window. Each file carry an annotation:
+프로젝트에서 변경,추가,삭제된 모든 파일들은 이 창의 상단에 나열됩니다. 각 파일의 앞에는 주석이 달립니다:
 
 ** [M] **
-The file has been modified in your branch.
+당신의 브랜치에 있는 파일이 수정됨
 ** [A] **
-The file has been added to your branch.
+당신의 브랜치로 파일이 추가됨
 ** [D] **
-The file has been deleted from your branch.
+당신의 브랜치에서 파일이 삭제됨
 
-To inspect the changes that has been done to a file, simply double click the file in the commit-list to open the Compare window:
+파일에 반영된 변경사항을 확인하려면, 간단히 commit-list의 파일을 더블클릭하여 비교 창을 띄울 수 있습니다:
 
 ![Compare changes](http://www.defold.com/static/images/workflow/workflow_compare_script.png)
 
-The window shows two versions of the file (in case of a modified file. Added or deleted files view differently). On the left hand side is the file as it looked on the server when you last synchronized. The right hand side shows your local version. Any differences are clearly highlighted so you can quickly review them.
+이 창은 파일의 두가지 버전을 보여줍니다. (수정된 파일의 경우와 추가/삭제된 파일의 경우가 다름) 왼쪽은 마지막으로 동기화 된 후에 서버에서 보여지는 파일이고, 오른쪽은 당신의 로컬 버전을 보여줍니다. 차이점을 명확하게 강조표시하여 신속하게 리뷰할 수 있습니다.
 
-The built in file comparison tool works on text files only. However, since Defold stores all working files (game objects, collections, atlases etc etc) in easily understandable JSON files, you can often figure out the meaning of the changes that has been made to such files:
+내장된 파일 비교 툴은 텍스트 파일에서만 동작합니다. 그러나 Defold는 모든 작업 파일(게임 오브젝트, 컬렉션, 아틀라스 등등)을 쉽게 이해할 수 있는 JSON 파일로 저장하므로 각 파일에 적용된 변경사항의 의미를 파악할 수 있습니다:
 
 ![Compare Gameobject](http://www.defold.com/static/images/workflow/workflow_compare_gameobject.png)
 
-
 #### Resolving conflicts
-If you are working in a team, chances are that another branch have been synchronized to the server repository while you were working on your branch. Some other team member (or yourself for that matter, but on a different branch) might have previously pushed changes to the very files you are about to push to the server.
+만약 당신이 팀으로 일하고 있다면, 당신이 당신의 브랜치에서 작업하는 동안 다른 사람의 브랜치가 서버 레포지토리에 동기화 되었을 수도 있습니다. 당신이 서버로 변경사항을 푸쉬하기 직전에 몇몇 다른 팀 멤버 (혹은 다른 이유로 또 다른 브랜치를 사용하는 당신)가 변경사항을 푸쉬할 수도 있습니다.
 
-This is often not a problem and most such conflicts can be automatically resolved. However, if your changes are done in the exact same positions in the working files as the changes on the server, Defold will signal a warning and ask for your help to resolve the conflict.
+이것은 문제가 되지 않으며, 대부분의 충돌은 자동적으로 해결될 수 있습니다. 하지만 변경 사항이 서버의 변경사항과 완전히 똑같은 위치의 파일이라면, Defold는 경고 메세지를 표시하고 충돌을 해결하기 위해 도움을 요청합니다.
 
 ![Resolve Conflict](http://www.defold.com/static/images/workflow/workflow_resolve_conflict.png)
 
-Select whether you want to keep your version (select "Yours") or the version on the server (select "Theirs"). To view the conflicts, double click the file to open a compare window where the conflicts are highlighted:
+당신의 버전을 유지할 것인지 서버의 버전을 유지할 것인지 선택할 수 있습니다. 충돌 내용을 보려면, 파일을 더블클릭하여 충돌을 강조표시한 비교창을 띄워 보시기 바랍니다.
+
+> 이 에디터는 충돌하는 두 파일에서 변경사항을 선택하도록 하지는 않습니다. 이러한 작업이 필요한 경우는 별도의 병합툴(merge tool)을 사용하고 커맨드라인에서 Git 명령어를 사용하시기 바랍니다.
 
 ![Compare conflicting files](http://www.defold.com/static/images/workflow/workflow_compare.png)
 
-> The editor does not allow you to pick changes from the two conflicting files. If you need to do this you can perform the Git operations from the command line and use a separate merge tool.
 
 External editors and tools
 
