@@ -108,3 +108,26 @@ Defold는 특정 파일에 대해 에디터를 선택한 것을 기억합니다.
 ![Missing Quote](http://www.defold.com/static/images/workflow/workflow_quote_error.png)
 
 Defold는 문제를 해결하기에 유용한 에러메세지를 보여주고 때로는 에러를 쉽게 추적할 수 있습니다. 추가적인 도움이 필요하다면 변경된 파일창(Changed Files pane)의 파일을 더블클릭하여 마지막 동기화 이후의 모든 변경사항을 볼 수 있습니다.
+
+## Git
+Defold는 Git을 사용하여 모든 파일들의 버전 추적을 간단하고 쉽게 이해할 수 있습니다.
+
+* 에디터에서 생성한 각 브랜치는 원격 프로젝트 레포지토리의 복사본이고, 별도의 폴더에 저장됩니다.
+* 로컬에서 작업한 변경사항은 복사된 로컬 레포지토리에 저장됩니다.
+* 프로젝트를 동기화(Synchronize)하면 다음과 같은 일이 발생합니다:
+	* 변경사항이 로컬 레포지토리에 커밋됨(commit)
+	* 에디터가 원격 레포지토리에서 변경사항을 가져오고(pull), 이것을 로컬 레포지토리에 병합함(merge)
+	* 병합시 충돌이 발생하면(conflicts), 이 문제를 해결하라는 창이 뜸(resolve)
+	* 마지막으로, 변경사항이 원격 레포지토리로 전송됨(push)
+
+The Git command line tool can be used to perform manual operations that the editor does not support. For instance, you can inspect the commit history of the repository:
+
+Git 명령줄 도구에서는 에디터의 도움없이 수동적으로 명령을 수행할 수도 있습니다. 예를 들어, 레포지토리의 커밋 히스토리를 추적하려면:
+
+	git log
+
+그리고 특정 커밋으로부터 체크아웃을 하려면:
+
+	git checkout <commit hash> <file path>
+
+원한다면 직접 워크플로우를 개선하여 팀 멤버간의 변경사항을 작업변경 즉시 가져오게 할 수도 있습니다. 두 명 이상의 실험적인 브랜치 작업환경이 필요한 경우 Git을 활용하는 것을 고려해 보시기 바랍니다. Git에 대한 자세한 설명은 http://git-scm.com 에 방문 바랍니다.
