@@ -102,7 +102,22 @@ msg.post("enemy", "knock")
 
 이것은 완벽히 유효합니다. 목적지 컴포넌트의 이름을 생략하면 이 메세지는 해당 게임 오브젝트에 있는 모든 컴포넌트들에게 브로드캐스트 됩니다. 브로드캐스팅은 성능을 떨어뜨리며 불명확성으로 인해 버그를 유발할 수도 있으므로 컴포넌트의 이름을 명확하게 지정하는 것을 권장합니다.
 
+#### Message 2
+"increase_score" 메세지는 "hero" 게임 오브젝트의 스크립트 컴포넌트로부터 "interface" 게임 오브젝트의 스크립트 컴포넌트로 전송됩니다.
 
+```lua
+-- "hero"의 스크립트 컴포넌트로부터 "interface"의 스크립트 컴포넌트로 "increase_score"를 보냄
+msg.post("/interface#controller", "increase_score")
+```
+
+위 케이스에서는 상대(relative)경로의 id를 쓸 수 없습니다. "hero"의 관점에서 볼 때 절대(absolute)적이고 완전한 full id("../interface" 처럼 파일 시스템 같은 표기법은 허용되지 않으므로)를 사용해야 합니다. 그러나 "interface"의 스크립트 쪽에서 메세지를 보내는 경우라면 상대경로도 가능합니다:
+
+```lua
+-- "interface"의 스크립트 컴포넌트로부터 "hero"의 스크립트로 "increase_score_response"를 보냄
+msg.post("level/hero#brain", "increase_score_response")
+```
+
+다시 말하지만, 앞쪽의 "/"가 생략된 것에 주목하십시오. 상대경로의 id를 사용하면 발신자와 수신자는 컬렉션 계층의 모든 위치에서 통신할 수 있습니다. 이 방법은 오브젝트나 오브젝트 계층을 여러번 인스턴스화 하거나 동적으로 스폰할 필요가 있을 때 매우 유용합니다.
 
 
 
