@@ -77,121 +77,34 @@ Defold는 강력한 협업을 기반으로 개발되었습니다. 여러 팀의 
 
 ![Compare conflicting files](http://www.defold.com/static/images/workflow/workflow_compare.png)
 
+## External editors and tools(외부 편집기 그리고 도구)
+Defold는 이미지를 드로잉하거나, 사운드 파일을 만들거나, 본 애니메이션을 만드는 등의 에디팅 도구를 제공하지 않습니다. 대부분 에셋들은 Defold가 아닌 특별한 도구를 활용하여 제작할 필요가 있습니다. Defold는 선호하는 외부도구에 관해서는 관심이 없습니다. 단지 어떤 이미지 프로그램이던 PNG 파일을 생성하고 어떤 사운드 프로그램이던 WAV파일을 저장할 수 있으며 어떤 캐릭터 애니메이션 프로그램이던 Spine JSON 파일을 추출(자세한 것은 [Spine 문서](Spine) 참고) 할 수만 있으면 됩니다.
 
-External editors and tools
+Defold는 프로젝트의 에셋들의 변경사항을 감지하고 이에 따라 에디터 뷰를 업데이트 합니다. 업데이트 주기는 변경 즉시 발생하지는 않고 에디터에서 변경사항을 보려면 1~2초 정도가 걸립니다.
 
-Defold does not provide editing tools for drawing images, creating sound files or bone animation. Such assets need to be created outside of Defold in specialized tools. Defold is agnostic when it comes to what tools it prefers. Any image program that can produce PNG files will do, any sound program that can save WAV files will do and any program that can save or export Spine JSON files will do (refer to the Spine documentation for details).
+자동적인 에셋 추적은 필요에 따라 작업 흐름을 커스터마이징 할 수 있습니다.
 
-Defold automatically detects changes to any assets that are in the project hierarchy and updates the editor view accordingly. The update cycle is not instant so you might have to wait a second or two to see your changes in the editor.
+#### Shell scripts / batch files(쉘 스크립트 / 배치 파일)
+당신은 외부 스크립트를 활용하여 에셋들을 자동적으로 리빌드 할 수 있습니다. 예를 들어, 원본 이미지가 너무 고해상도이거나 전혀 다른 포멧의 파일이라면 당신은 스크립트나 배치파일을 사용해서 이미지 크기를 줄이거나 파일포멧을 변경하여 프로젝트 파일구조의 적당한 위치에 복사 할 수 있습니다.
 
-The automatic asset tracking allows you to customize your work flow according to your needs.
+#### Data generation(데이터 생성)
+당신은 특정 도구를 사용하여 특별한 데이터(table 구조 같은)를 생성 할 수 있으며, 이를 Lua 스크립트 파일에 쓸 수도 있습니다.
 
-Shell scripts / batch files
-You can use external scripts to automatically rebuild assets. For instance, if your source material are of higher resolution or in a different format you can run a script or batch file that resizes or converts the files before copying them into the proper place in the project hierarchy.
-Data generation
-You can use custom tools to create specialized data and write it into Lua script files (as table structures)
-Opening assets in the text editor
+## Opening assets in the text editor(텍스트 에디터로 에셋 열기)
+Defold는 편집하려는 항목에 적합한 에디터를 자동적으로 선택합니다. 하지만 Defold 텍스트 에디터에서 특정 프로젝트 파일을 직접 여는 것도 가능합니다. 특정 상황에서 이 방식은 꽤 유용하며, 충돌을 해결할 때 도움되는 파일 형식을 숙지하시기 바랍니다.
 
-Defold automatically choses the appropriate editor for the item you are trying to edit. However, it is also possible to open any project file in the Defold text editor. In some situations this possibility is extremely useful and it is advisable to, at least, familiarize yourself with the file formats which helps when resolving conflicts.
+텍스트 에디터에서 파일을 열기 위해, 프로젝트 뷰의 파일에 오른쪽-클릭하고 **Open With > Text Editor** 메뉴를 선택하세요:
 
-To open a file in the text editor, right-click the file in the Project view and select Open With > Text Editor:
+![Open with Text Editor](http://www.defold.com/static/images/workflow/workflow_open_with_texteditor.png)
 
-Open with Text Editor
-Note that Defold remembers the choice of editor for the particular file. If you open a file with the Text Editor, subsequent double clicks on the file in the Project view will automatically open the file in the Text Editor. To reset the selected editor for the file, simply right-click the file and select Open With > [Filetype Editor] where [Filetype Editor] is the type of editor used for the file type (e.g. Scene Editor for Game Objects, Tile Source Editor for Tile Sources and so forth)
+Defold는 특정 파일에 대해 에디터를 선택한 것을 기억합니다. 특정 파일을 텍스트 에디터(Text Editor)로 열었다면, 그 파일을 더블클릭하는 것으로 자동적으로 텍스트 에디터에서 열리게 할 수 있습니다. 파일에 대해 선택된 에디터 정보를 초기화 하려면, 그냥 파일에 오른쪽-클릭후에 **Open With > [Filetype Editor]**를 선택하십시오. [Filetype Editor]는 파일의 종류에 맞게 사용되는 에디터의 종류입니다. (예: 게임오브젝트를 위한 씬에디터(Scene Editor), 타일소스를 위한 타일소스에디터(Tile Source Editor) 등등)
 
-Extra care should be taken when working with files through the Text Editor. Easy to make errors can prevent the file from being possible to open in the designated editor. For instance, suppose you edit a Game Object file and omits an end-quote character in one of the names:
+텍스트 에디터를 통해 파일을 작업하는 것은 추가적인 주의가 필요합니다. 만약 파일내용이 꼬인다면 지정된 에디터에서 파일을 열 수 없게 됩니다. 예를 들어, 게임 오브젝트 파일을 수정하는데 오브젝트 이름의 끝에 쌍따옴표하나를 빼먹었다고 칩시다.
 
-Missing Quote
-If you save this file from the Text Editor and then try to open it in the Scene Editor, Defold will signal an error and you will have to manually fix the error (either by re-editing the file, or by reverting your changes):
+![Missing Quote](http://www.defold.com/static/images/workflow/workflow_texteditor_noquote.png)
 
-Missing Quote
-Defold tries to provide helpful error messages and it is often easy to track down the error. If you need further aid, double-click the file in the Changed Files pane to bring up a window with all changes since your last Synchronize.
+텍스트 에디터에서 이 파일을 저장하고 씬에디터로 다시 열려고 하면, Defold는 에러를 발생하고 당신은 이 에러를 직접 고쳐야(재편집하거나 변경사항을 되돌리거나) 합니다:
 
-Git
+![Missing Quote](http://www.defold.com/static/images/workflow/workflow_quote_error.png)
 
-Defold uses Git to do version tracking on all files in a simple and easily understandable manner.
-
-Each branch you create in the editor is a clone of the remote project repository, stored in a separate folder.
-Any changes you do locally are saved in the cloned repository.
-When you Synchronize your project, the following happens:
-Your changes are committed to the local repository.
-The editor pulls any changes from the remote repository and merges it with your local repository.
-If there are merge conflicts, you are asked to resolve them.
-Finally, your changes are pushed to the remote repo.
-The Git command line tool can be used to perform manual operations that the editor does not support. For instance, you can inspect the commit history of the repository:
-
-git log
-and then do a checkout from a specific commit:
-
-git checkout <commit hash> <file path>
-You can also set up a more advanced work flow if you want, allowing you to pull changes directly between team members. If you run into situations where more than one person work on an experimental branch, you might want to consider utilizing Git for that. Please visit http://git-scm.com to learn more about Git.
-
-Line endings and Windows
-
-When you edit a text file on your computer and press Return on your keyboard, an invisible character sequence is inserted into the file indicating the line ending. Different operating systems use different sequences for historical reasons. These are the most common:
-
-Unix and Mac OS X
-A single Line Feed character. (LF, "\n", 0x0A or 10 in decimal)
-Windows
-One Carriage Return character followed by a Line Feed character (CR+LF, "\r\n", 0x0D0A)
-Mac OS 9 (and earlier)
-A single Carriage Return character (CR, "\r", 0x0D or 13 in decimal)
-You can read more on line endings, or "newlines" at http://en.wikipedia.org/wiki/Newline
-When you work together in a team with mixed operating systems, the line endings may cause problems. New files created in the Project View in Defold will get Unix line endings so as long as you work with text files solely within Defold, you should never have any problems. However, external tools that write files with other line endings might cause unexpected problems.
-
-Suppose a team member works on a Windows machine and edits a Lua script file in an external editor that saves files with Windows line endings. She then opens the file in the Defold Lua Editor. Everything looks normal so she synchronizes the changes to the server repository.
-
-Meanwhile, a second team member who works on a Mac OS X machine does some editing in the same file. The changes done by the two team members are in different parts of the script file so normally, Git should automatically resolve the conflict and merge the two sets of changes. Nevertheless, when team member two synchronizes Defold detects a conflict. Team member number two double clicks the file to compare versions and sees that a conflict is highlighted on every single line through the file:
-
-Line endings conflict
-What happened is that the two files actually differs in how they encode the line endings. Since one file uses the LF character at the end of each line and the other the characters CR+LF, there is a legitimate conflict on each line and you will have to resolve it. If you have team members that work a lot with external tools line endings will cause merge conflicts all the time.
-
-Line endings in Defold
-
-Defold has some built in tools for seeing and changing line endings. You can turn on visible whitespace in the preferences (select File > Preferences…​):
-
-Configure show whitespace
-This setting makes the editor deliberately show all whitespace characters like LF, CR, Space and Tab:
-
-Visible whitespace
-There is also a menu option File > Convert Line Delimiters To > …​ where you can select which type of delimiter you want to set for the currently open file.
-
-Make Git deal with line endings properly
-
-Git can be configured to specifically deal with line endings in a number of different ways:
-
-$ git config --global core.autocrlf input
-# Configure Git on OS X to properly handle line endings
-The global Git setting core.autocrlf takes one parameter:
-
-false
-The default. The result is that Git doesn’t touch the line endings of your files. You can check in files with LF, CR+LF line endings, or a mix and Git does not care. If you work in a mixed operating system environment you should not use this setting.
-true
-Git will process all text files and turn all LF line endings to CR+LF when writing them into the working directory and back to LF when they are checked into the repository again. This is a good setting on Windows machines.
-input
-Git will process all files and turn all CR+LF into LF line endings when checking files into the repository. When checking files out, the files are untouched. This is a good setting on Unix and OS X machines.
-You can configure Git with more fine grained control on how it should deal with line endings by creating a ".gitattributes" file in your repository:
-
-# Set default behaviour, in case users don't have core.autocrlf set.
-* text=auto
-
-# Explicitly declare text files we want to always be normalized and converted
-# to native line endings on checkout.
-*.c text
-*.h text
-*.sh eol=lf
-*.lua text
-*.py text
-*.script text
-*.gui_script text
-*.go text
-
-# Denote all files that are truly binary and should not be modified.
-*.png binary
-*.jpg binary
-*.apk binary
-*.ipa binary
-*.jar binary
-*.zip binary
-*.ogg binary
-See the Git documentation on ".gitattributes" at http://git-scm.com/docs/gitattributes for details.
+Defold는 문제를 해결하기에 유용한 에러메세지를 보여주고 때로는 에러를 쉽게 추적할 수 있습니다. 추가적인 도움이 필요하다면 변경된 파일창(Changed Files pane)의 파일을 더블클릭하여 마지막 동기화 이후의 모든 변경사항을 볼 수 있습니다.
