@@ -150,6 +150,31 @@ msg.post(".", "acquire_input_focus")
 msg.post("#", "reset")
 ```
 
+## A concrete example (구체적인 예제)
+간단한 예제를 살펴봅시다. 당신의 게임에 스탯(체력, 점수, 별점 보너스 등) 같이 화면에 보여야할 요소들이 있는 HUD가 있으며, 이 HUD는 "hud"라는 게임 오브젝트로 제어된다고 가정해 봅시다.
+
+![HUD](http://www.defold.com/static/images/message_passing/HUD.png)
+
+우리는 체력을 증감 시킬 수 있으며 이 작업을 "hud" 오브젝트의 스크립트 컴포넌트로 메세지를 보내서 수행합니다:
+
+```lua
+msg.post("hud#script", "increase_health")
+```
+
+이렇게 하면 id (혹은 name)이 "increase_health"인 메세지를 "hud" 오브젝트의 "script"라는 수신자 컴포넌트로 게시(post)하게 됩니다. Defold는 다음번 메세지가 발송(dispatch)되면 메세지를 배달하며, 이는 현재 프레임 내에서 발생합니다.
+
+다음으로 메세지를 응답 받으면 멋진 방식으로 점수가 증가하는 코드를 작성하여 "hud" 게임 오브젝트에 추가합니다.
+
+```lua
+-- file: hud.script
+
+function on_message(self, message_id, message, sender)
+	if message_id == hash("increase_health") then
+		-- 하트 1개를 삐까뻔쩍한 애니메이션으로 HUD에 추가해 보자.
+		…
+	end
+end
+```
 
 
 
