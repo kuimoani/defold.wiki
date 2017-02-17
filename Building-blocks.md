@@ -93,3 +93,48 @@ msg.post("my_object", "my_message", { my_data = 1 }})
 ```lua
 msg.post("my_object#script", "my_message", { my_data = 1 })
 ```
+
+#### Custom component properties
+컴포넌트는 한가지 또는 다른 방법으로 컴포넌트를 변경하도록 셋팅된 유형별 특정 속성들이 있습니다. 스프라이트 컴포넌트에는 넓이(width)와 길이(height)가 있으며, 사운드 컴포넌트에는 사운드를 반복할지 여부를 결정하는 속성이 있습니다. 또 스크립트 컴포넌트에서는 특정한 속성을 직접 만들 수도 있습니다. 스크립트 파일에 속성을 만드는 코드를 추가하면 스크립트 컴포넌트의 속성을 쉽게 정의할 수 있습니다.
+
+```lua
+-- self.health는 자동으로 100을 기본값으로 셋팅함.
+-- 이 스크립트 컴포넌트를 포함하는 인스턴스의 초기값을 변경할 수 있음.
+go.property("health", 100)
+
+function on_message(self, message_id, message, sender)
+	-- 이제 "self.health"라는 속성값에 액세스 할 수 있음
+    ...
+end
+```
+
+스크립트 속성이 어떻게 동작하는지 어떻게 사용하는지 자세한 설명이 알고 싶다면 [Script properties](Script properties) 문서를 참고 바랍니다.  스크립트 속성을 정의하면 그 속성과 연관된 자료형으로 다른 보통의 속성들처럼 파일에 저장됩니다. 게임 오브젝트가 프로토타입에 의해 인스턴스화 된 경우엔 별도의 **component_properties** 속성이 스크립트 속성(향우엔 다른 컴포넌트에도 가능할지도)을 포함하는 오브젝트 인스턴스에 추가됩니다:
+
+![Script properties](http://www.defold.com/static/images/building_blocks/building_blocks_properties.png)
+
+```json
+  component_properties {
+    id: "script"
+    properties {
+      id: "my_property"
+      value: "4712.0"
+      type: PROPERTY_TYPE_NUMBER
+    }
+  }
+```
+
+반대로 임베디드 된 게임 오브젝트에서 모든 컴포넌트 속성은 명시적으로 **properties** 속성으로 컬렉션 파일에 표시됩니다:
+
+![Embedded script properties](http://www.defold.com/static/images/building_blocks/building_blocks_properties_embedded.png)
+
+```json
+data: "components {\n  id: \"some_script\"\n  component: \"/a_simple_test/my_thing.script\"\n  position {\n    x: 0.0\n    y: 0.0\n    z: 0.0\n  }\n  rotation {\n    x: 0.0\n    y: 0.0\n    z: 0.0\n    w: 1.0\n  }\n  properties {\n    id: \"my_property\"\n    value: \"4713.0\"\n    type: PROPERTY_TYPE_NUMBER\n  }\n}\ncomponents {\n  id: \"sprite\"\n  component: \"/a_simple_test/my_heart.sprite\"\n  position {\n    x: 0.0\n    y: 0.0\n    z: 0.0\n  }\n  rotation {\n    x: 0.0\n    y: 0.0\n    z: 0.0\n    w: 1.0\n  }\n}\n"
+```
+
+
+
+
+
+
+
+
