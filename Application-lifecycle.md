@@ -92,9 +92,15 @@ main 컬렉션의 각 게임 오브젝트 컴포넌트 순환하며 수행됩니
 
 (자세한 것은 [Collection proxy](Collection proxy) 와 [set_time_step](set_time_step) 를 참고하세요.)
 
+## Finalization
+어플리케이션이 종료되는 시점에는, 마지막 업데이트 루프 시퀀스를 끝내고, 컬렉션 프록시들을 언로드하여 프록시 컬렉션의 모든 게임오브젝트의 마무리(finalizing)와 삭제(deleting)를 수행합니다.
 
+엔진은 마지막으로 main 컬렉션과 오브젝트들을 다루기 위한 마무리(finalization) 시퀀스에 진입합니다.
 
+![Finalization](http://www.defold.com/static/images/application_lifecycle/application_lifecycle_final.png)
 
+먼저 컴포넌트의 final() 함수를 호출한 후, 남은 메세지들을 전달합니다. 마지막으로, 모든 게임 오브젝트가 삭제되고 main 컬렉션이 언로드 됩니다.
 
+다음으로 엔진은 서브시스템을 종료하고, 프로젝트 설정을 삭제하고, 메모리 프로파일러를 종료하는 등의 작업을 백그라운드에서 수행합니다.
 
-
+이제 어플리케이션은 완전히 종료되었습니다.
