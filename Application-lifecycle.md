@@ -12,3 +12,59 @@ Defold의 어플리케이션이나 게임의 라이프사이클은 매우 단순
 다음으로 어플리케이션은 업데이트 루프(update loop)에 진입해서 어플리케이션 생명주기 대부분을 머물게 됩니다. 매 프레임마다, 추가된 게임 오브젝트와 컴포넌트들이 업데이트 되며 스크립트나 GUI 스크립트에서는 update() 함수가 호출됩니다. 업데이트가 반복되는 동안 메세지는 수신자 측에 발송되며, 사운드를 플레이하고 그래픽을 렌더링 합니다.
 
 어플리케이션 라이프사이클을 종료해야 하는 특정 시점에서는 어플리케이션을 종료하기 직전에 엔진은 업데이트 루프 단계를 빠져나와 마무리(finalization) 단계로 진입합니다. 여기서 로드된 모든 게임 오브젝트의 삭제를 준비하게 됩니다. 모든 오브젝트 컴포넌트의 final() 함수가 호출되므로 여기서 커스텀한 리소스 해제 작업을 할 수 있습니다. 모든 오브젝트가 삭제된 후 main 컬렉션도 언로드 됩니다.
+
+## Initialization
+
+![Lifecycle overview](http://www.defold.com/static/images/application_lifecycle/application_lifecycle_init.png)
+
+이 다이어그램은 초기화 단계를 더 자세히 설명하고 있습니다. 이 단계의 더 정확한 설명을 위해 라이프 사이클과 관련이 있는 "dispatch messages" 단계("spawn dynamic objects"단계 바로 직전에 호출됨)에 대한 자세한 설명을 오른쪽 블록에 배치했습니다.
+
+사실, main컬렉션이 로드되기 전 초기화 동안 엔진이 내부적으로 수행하는 단계는 훨씬 많습니다. 메모리 프로파일러, 소켓, 그래픽, HID(인풋 디바이스), 사운드, 물리 등등의 많은 것들을 설정하고 "game.project" 같은 어플리케이션 설정값을 또한 로드 후 처리하는 작업을 수행합니다.
+
+엔진의 초기화가 끝난 후 사용자가 맨처음으로 직접 제어할 수 있는 진입점은 렌더 스크립트의 init() 함수입니다.
+
+main 컬렉션이 로드되고 초기화 되면 컬렉션의 모든 게임 오브젝트는 자신의 transform 정보(위치(position), 이동(movement), 회전(rotation), 확대축소(scaling))를 자식들에게 반영합니다. 컴포넌트에 init() 함수가 있다면 호출됩니다.
+
+> 게임오브젝트 컴포넌트의 init() 함수가 호출되는 순서는 명시적이지 않으므로 게임엔진이 동일한 컬렉션에 속한 오브젝트들을 특정한 순서로 초기화 할거라고 미리 예측하지 않는 것이 좋습니다.
+
+init() 함수 이후에는 새 메세지를 보낼 수도 있고, 팩토리가 새 오브젝트를 스폰되게 할 수도 있고, 삭제하려는 오브젝트에 마킹 작업을 하기도 하고 엔진이 다음 "post-update" 단계를 수행하기 위해 정리 작업을 할 수도 있습니다.  여기서는 메세지를 디스패치하고 팩토리를 사용하여 게임 오브젝트를 스폰하고 오브젝트를 삭제하는 작업을 합니다.
+
+post-update 단계에는 메세지 큐를 보낼 뿐만아니라 또한 메세지가 컬렉션 프록시로 전송되는 일을 다루는 "dispatch messages" 단계를 포함하고 있다는 것을 알아두기 바랍니다. 이 단계가 수행되는 동안은 proxy를 통하여(활성화, 비활성화, 로딩, 언로딩을 위한 마킹작업 등) 하위 작업들이 업데이트 됩니다.
+
+위의 다이어그램을 살펴보면, init() 하는 동안에 컬렉션 프록시를 로드하고 프록시의 모든 오브젝트들을 초기화하고 프록시의 컬렉션을 언로드하는 것이 가능하다는 것을 알 수 있습니다. 이 모든 것이 컴포넌트의 update()가 처음 호출되기 이전에 발생합니다. 즉 엔진이 모든 초기화(initialization) 단계를 빠져나가서 업데이트 반복(update loop) 단계로 진입하기 이전입니다:
+
+```lua
+function init(self)
+        print("init()")
+        msg.post("#collectionproxy", "load")
+end
+
+function update(self, dt)
+    -- 이 코드까지 도달하기 전에 프록시 컬렉션이 언로드됨
+    print("update()")
+end
+
+function on_message(self, message_id, message, sender)
+        if message_id == hash("proxy_loaded") then
+                print("proxy_loaded. Init, enable and then unload.")
+                msg.post("#collectionproxy", "init")
+                msg.post("#collectionproxy", "enable")
+                msg.post("#collectionproxy", "unload")
+                -- 이 오브젝트의 update()가 호출되기 이전에
+                -- 프록시컬렉션의 init()과 final()이 호출됨
+          end
+end
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
