@@ -56,7 +56,15 @@ function on_message(self, message_id, message, sender)
 end
 ```
 
+## The update loop
+업데이트 루프는 매 프레임 마다 한 번씩 긴 시퀀스로 실행됩니다. 명확한 이해를 위해 아래 그림에선 이 업데이트 시퀀스를 논리적인 시퀀스 블록으로 구분했습니다. 또한 "Dispatch messages" 블록도 같은 이유로 분리해서 보여줍니다:
 
+![Update loop](http://www.defold.com/static/images/application_lifecycle/application_lifecycle_update.png)
+
+#### Input
+입력(input)은 사용 가능한 디바이스로부터 읽혀지며, [인풋 바인딩(input binding)](Input)에 대해 매핑되어 디스패치 됩니다. 입력 포커스를 획득한 게임 오브젝트는 사용자의 입력을 받아 on_input() 함수가 있는 모든 컴포넌트에게 전송합니다. 스크립트 컴포넌트와 GUI스크립트가 있는 GUI컴포넌트를 사용하는 게임 오브젝트가 입력을 받아 이들 컴포넌트의 on_input() 함수로 보냅니다.
+
+입력 포커스를 획득하고 컬렉션 프록시 컴포넌트를 포함하고 있는 게임오브젝트는 프록시 컬렉션에 있는 컴포넌트들에게 까지 입력을 전달합니다. 이 프로세스는 활성화된 컬렉션 프록시들을 따라 재귀적으로 반복되어 전달됩니다.
 
 
 
