@@ -313,6 +313,125 @@ msg.post(".", "set_parent", { parent_id = parent })
 
 > 부모-자식 관계는 컬렉션 계층구조 내의 오브젝트 주소와 별개입니다. 따라서, 부모-자식 관계는 결코 오브젝트의 URL에 반영되지 않습니다.
 
+## Advanced topics
+
+#### Constructing URLs
+드물긴 하지만 프로그래밍 방식으로 URL 오브젝트를 만들어야할 경우가 있을 수도 있습니다. 이럴 땐 아래와 같이 하세요:
+
+```lua
+local my_url = msg.url()
+my_url.socket = "main" -- 유효한 이름으로 지정하기
+my_url.path = hash("/hearttree/tree") -- 문자열이나 해쉬로 지정하기
+my_url.fragment = "script" -- 문자열이나 해쉬로 지정하기
+msg.post(my_url, "grow")
+```
+
+URL 및 해당 컴포넌트들을 조사해보면:
+
+```lua
+print(my_url) --> url: [main:/hearttree/tree#script]
+print(my_url.socket) --> 786443 (internal numeric value)
+print(my_url.path) --> hash: [/hearttree/tree]
+print(my_url.fragment) --> hash: [script]
+```
+
+#### System sockets
+Defold는 엔진의 특정 서브 시스템과 통신하기 위해 URL의 socket 부분을 활용합니다:
+
+1. @physics:
+2. @render:
+3. @system:
+
+path나 fragment 부분은 필요 없습니다.
+
+예를 들어, 아래 메세지를 보냄으로써 시스템 프로파일러를 토글할 수 있습니다.
+
+```lua
+ msg.post("@system:", "toggle_profile")
+```
+
+#### Collection Proxies
+Defold가 시작되면 게임 프로젝트 셋팅창의 "bootstrap" 아래의 "main_collection" 항목에 지정된 컬렉션을 자동으로 로드하고 초기화 합니다. 
+
+별도의 컬렉션에 각기 다른 게임 레벨을 유지해야 하는 등, 서로 다른 컬렉션을 동적으로 불러와야할 경우가 있을 수 있습니다. Defold는 동적으로 로드되는 컬렉션을 위해 컬렉션 프록시(Collection Proxy) 오브젝트를 사용합니다.
+
+예를 들어 우리가 컬렉션 프록시 오브젝트를 추가하고 "level"이라고 명명된 몇몇 컬렉션을 대체하는 것으로 셋팅한다면, 이 프록시에게 메세지를 보내는 것으로 컬렉션을 로드할 수 있습니다.
+
+![Proxy](http://www.defold.com/static/images/message_passing/message_passing_proxy.png)
+
+```lua
+msg.post("/loader#levelproxy", "load")
+```
+
+컬렉션이 로드되면 메세지를 돌려받고 초기화 작업 및 다른 최상위 컬렉션으로 메세지를 보내는 것을 시작할 수 있습니다.
+
+```lua
+function on_message(self, message_id, message, sender)
+    if message_id == hash("proxy_loaded") then
+        -- 컬렉션이 로드되었고 활성화를 해보자
+        msg.post(sender, "enable")
+        -- 로드된 컬렉션의 아무나에게 메세지를 보내보자
+        msg.post("level:/gamemaster#script", "wake_up")
+    end
+end
+```
+
+이와 같이 최상위 컬렉션 간에 메세지를 보내면, URL의 socket 필드를 사용하여 타겟 오브젝트가 상주하는 컬렉션을 지정해야 합니다.
+
+> 자세한 설명은 [Collection proxy](Collection proxy) 문서에서 찾을 수 있습니다.
+
+#### Message chains
+게시된 메세지들이 디스패치되고 수신자의 on_message()가 호출되면, 응답 코드를 담아 또 새 메세지를 게시하여 주거니 받거니 하는 것은 일반적인 개발 방식입니다. 당신은 엔진이 디스패치 해야하는 긴 메세지 체인을 구축할 수 있습니다. 이것은 언제 발생할까요?
+
+짧게 대답하자면 이 디스패치는 즉시 발생합니다. 게임엔진은 메세지들을 처리하는 작업을 시작하고 당신이 새 메세지를 게시하여 큐를 계속 채우더라도 메세지 큐가 비워질 때까지 계속 처리합니다. 
+
+그러나 게임엔진이 메세지큐를 비울 수 있는 횟수는 제한이 있습니다. 이는 긴 메세지 체인을 한 프레임 내에서 효과적으로 제한합니다. 다음 스크립트를 사용하여 각 update() 사이에 엔진이 처리할 수 있는 디스패치 수가 얼마나 되는지 쉽게 테스트 할 수 있습니다.
+
+```lua
+function init(self)
+        -- 오브젝트 초기화 동안 긴 메세지 체인을 시작해 볼까나
+        -- 그리고 update()마다 숫자를 증가하자
+        print("INIT")
+        msg.post("#", "msg")
+        self.updates = 0
+        self.count = 0
+end
+
+function update(self, dt)
+        if self.updates < 5 then
+                self.updates = self.updates + 1
+                print("UPDATE " .. self.updates)
+                print(self.count .. " 회 디스패치 됨.")
+                self.count = 0
+        end
+end
+
+function on_message(self, message_id, message, sender)
+        if message_id == hash("msg") then
+                self.count = self.count + 1
+                msg.post("#", "msg")
+        end
+end
+```
+
+이 스크립트를 실행하면 아래 처럼 출력 됩니다:
+
+```
+DEBUG:SCRIPT: INIT
+INFO:ENGINE: Defold Engine 1.2.36 (5b5af21)
+DEBUG:SCRIPT: UPDATE 1
+DEBUG:SCRIPT: 10 회 디스패치 됨.
+DEBUG:SCRIPT: UPDATE 2
+DEBUG:SCRIPT: 75 회 디스패치 됨.
+DEBUG:SCRIPT: UPDATE 3
+DEBUG:SCRIPT: 75 회 디스패치 됨.
+DEBUG:SCRIPT: UPDATE 4
+DEBUG:SCRIPT: 75 회 디스패치 됨.
+DEBUG:SCRIPT: UPDATE 5
+DEBUG:SCRIPT: 75 회 디스패치 됨.
+```
+
+이 버전의 Defold 엔진은 init()과 첫 update() 호출 사이에 10회의 메세지 큐 디스패치가 발생한다는 것을 알 수 있습니다. 그런 다음 매 update() 마다 75회의 메세지가 수행되었습니다.
 
 
 
