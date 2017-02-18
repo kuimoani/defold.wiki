@@ -11,3 +11,12 @@ Defold에는 큰 이미지를 나타내는 두 가지 방식의 에셋이 있습
 #### Tile Sources
 타일 소스는 균일한 격자(grid)에 정렬된 서브-이미지들을 이미 포함하고 있는 이미지 파일을 참조합니다. 다른 툴에서는 타일셋(tile set)이나 스프라이트시트(sprite sheet)라는 용어를 사용합니다. 자세한 것은 http://en.wikipedia.org/wiki/Tileset#Tile_set 를 참고하세요.
 
+## Importing Image Files
+Defold에서 에셋을 사용하려면 프로젝트 계층구조(project hierarchy)에 있어야 하므로, 그래픽에 쓰일 이미지 파일을 임포트 해야 합니다. 이미지 에셋을 임포트하기 위해서는 그냥 당신의 컴퓨터 파일 시스템에서 Defold 에디터의 프로젝트 익스플로러 창(Project Explorer)의 적당한 위치로 드래그-앤-드롭 하면 됩니다.
+
+> 현재, Defold는 오직 PNG 이미지 포멧 만을 지원합니다.
+
+![Importing image files](http://www.defold.com/static/images/2dgraphics/2dgraphics_import1.png)
+
+![Importing image files](http://www.defold.com/static/images/2dgraphics/2dgraphics_import2.png)
+
