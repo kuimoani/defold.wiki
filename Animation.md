@@ -93,3 +93,40 @@ end
 ```
 
 완료시 호출되는 선택적(optional) 함수가 제공될 수 있습니다(위 예제의 flipbook_done 함수처럼). 이는 ONCE__* 모드에서 재생되는 애니메이션으로부터 호출됩니다.
+
+## Animating Spine models
+스파인 모델에 애니메이션을 적용하려면, 간단히 spine.play_anim() 함수를 호출하면 됩니다:
+
+```lua
+local function anim_done(self)
+    -- 애니메이션이 종료되고, 뭔가 유용한 일을 합니다...
+end
+
+function init(self)
+    -- "spinemodel" 컴포넌트의 "walk" 애니메이션을 플레이하고 첫 0.1초 동안 이전 애니메이션과 블랜딩한 후 콜백을 호출합니다.
+    local anim_props = { blend_duration = 0.1 }
+    spine.play_anim("#spinemodel", "walk", go.PLAYBACK_LOOP_FORWARD, anim_props, anim_done)
+end
+```
+
+![Spine model in game](http://www.defold.com/static/images/animation/spine_model_ingame.png)
+
+애니메이션이 **go.PLAYBACK_ONCE_** 모드로 플레이되고 spine.play_anim() 함수에 콜백 함수를 넘기면 애니메이션 완료시 이 콜백 함수가 실행됩니다. 아래의 콜백(callback) 정보를 참고바랍니다.
+
+### Cursor animation
+spine.play_anim() 를 사용해서 스파인 애니메이션을 진행하는 것 외에도, **Spine Model** 컴포넌트는 go.animate() 으로 다룰 수 있는 "cursor" 속성을 제공합니다.
+
+```lua
+-- 스파인 모델에 애니메이션을 설정하고 재생은 안함
+spine.play_anim("#spinemodel", "run_right", go.PLAYBACK_NONE)
+
+-- 커서 위치를 0으로 설정함
+go.set("#spinemodel", "cursor", 0)
+
+-- 커서를 느리게 트위닝 시키고 in-out quad 이징(easing) 효과를 주고 핑퐁 애니메이션 처리함
+go.animate("#spinemodel", "cursor", go.PLAYBACK_LOOP_PINGPONG, 1, go.EASING_INOUTQUAD, 6)
+```
+
+> 커서가 트위닝(tween)되거나 셋팅되면, 타임라인 이벤트(timeline events)가 예상대로 발생하지 않을 수 있습니다.
+
+
