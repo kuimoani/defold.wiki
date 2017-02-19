@@ -63,6 +63,14 @@ Defold에서 에셋을 사용하려면 프로젝트 계층구조(project hierarc
 
 ![Collision Shapes](http://www.defold.com/static/images/2dgraphics/2dgraphics_tilesource_collision.png)
 
+## Tile Source flip-book animations
+타일 소스에 애니메이션을 정의하려면 각 프레임에 타일을 하나 씩 할당(동일한 넓이와 높이로 격자에 들어맞게)해야 하며 왼쪽에서 오른쪽 순서로 나란히 놓아야 합니다. 다음 줄로 행이 넘어가면 다시 맨 왼쪽부터 시작됩니다. 새로 생성된 타일 소스에는 "anim"이라고 하는 기본 애니메이션이 있습니다. 이것을 클릭하면 이름(id), 시작과 끝 프레임(Start Tile, End Tile), 재생(Playback) 방법 및 속도(Fps), 애니메이션이 가로나 세로로 뒤집혀야 하는지(Flip Horizontally, Flip Vertically)를 설정하는 애니메이션 속성창(**Properties**)이 나타납니다.
+
+![Tile Source add animation](http://www.defold.com/static/images/2dgraphics/2dgraphics_tilesource_animation.png)
+
+아웃라인(Outline) 창의 **Tile Source**를 마우스 오른쪽 클릭하여 컨텍스트 메뉴를 열고 **Add Animation**를 선택하여 타일 소스에 애니메이션을 쉽게 더 추가할 수 있습니다.
+
+![Tile Source animation](http://www.defold.com/static/images/2dgraphics/2dgraphics_tilesource_add_animation.png)
 
 
 
