@@ -188,3 +188,44 @@ function on_message(self, message_id, message, sender)
 end
 ```
 
+## 3D Model animation
+모델은 model.play_anim() 함수를 사용해서 애니메이션 됩니다:
+
+```lua
+function init(self)
+	-- #model에서 앞뒤로 움직이는 "wiggle" 애니메이션 시작
+    model.play_anim("#model", "wiggle", go.PLAYBACK_LOOP_PINGPONG)
+end
+```
+> Defold는 현재 현재 베이크 애니메이션(baked animations)만 지원합니다. 애니메이션은 키프레임마다 각각의 애니메이션 본(animated bone)을 위한 메트릭스를 가져야 하며 위치, 회전, 스케일은 별도의 키로 가지지 말아야 합니다.
+
+> 또한 애니메이션은 선형적으로 보간(linearly interpolated)됩니다. 고급 곡선 보간(curve interpolation)을 하려면 애니메이션을 익스포터(exporter)에서 미리 구워(prebake)야 합니다.
+
+> Collada의 애니메이션 클립(Animation clip)은 지원하지 않습니다. 모델별로 다수의 애니메이션을 사용하기 위해서는 각각 별도의 **.dae** 파일로 익스포트 하고 Defold의 **.animationset** 파일로 합쳐야 합니다.
+
+### The bone hierarchy
+모델 스켈레톤의 뼈대들은 게임 오브젝트에 내부적으로 나타납니다. 모델 컴포넌트의 아웃라인 창(**Outline**)에서 뼈대의 계층구조와 각 뼈대의 이름을 볼 수 있습니다.
+
+![Model hierarchy](http://www.defold.com/static/images/animation/model_hierarchy.png)
+
+런타임시 뼈대 게임오브젝트의 인스턴스 아이디를 탐색할 수 있습니다. model.get_go() 함수는 특정 뼈대의 아이디를 반환합니다.
+
+```lua
+-- wiggler 모델의 중간 뼈를 가져옴
+local bone_go = model.get_go("#wiggler", "Bone_002")
+
+-- 이제 게임 오브젝트로 뭔가 유용한 작업을 해볼까나...
+```
+
+### Cursor animation
+스파인 모델과 마찬가지로, 3D 모델은 "cursor" 속성을 조작해서 애니메이션을 처리할 수 있습니다:
+
+```lua
+-- #model에 애니메이션을 설정하고 재생은 아직 안함
+model.play_anim("#model", "wiggle", go.PLAYBACK_NONE)
+-- 애니메이션의 시작점으로 커서를 셋팅함
+go.set("#model", "cursor", 0)
+-- 0과 1 사이로 커서를 트위닝(Tween)함
+go.animate("#model", "cursor", go.PLAYBACK_LOOP_PINGPONG, 1, go.EASING_INOUTQUAD, 3)
+```
+
