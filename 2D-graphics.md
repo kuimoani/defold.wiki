@@ -160,6 +160,28 @@ go.animate("my_object#sprite", "scale.x", go.PLAYBACK_ONCE_FORWARD, 1.5, go.EASI
 #### Attaching Physics
 타일맵에 물리 기능을 첨부하는 것으로 타일과 관련된 충돌을 감지하거나 물리 시뮬레이션을 할 수 있습니다. 타일맵에 물리 기능을 붙이기 위해서는 [Physics](Physics) 문서를 참고 바랍니다.
 
+## Changing tiles from script
+게임이 실행되는 동안 동적으로 타일맵의 컨텐츠를 변경할 수도 있습니다. 이 작업을 위해서는 타일맵에 set_tile 메세지를 보내야 합니다:
+
+```lua
+-- 두개의 타일로 된 문짝을 "열린 문짝" 타일로 바꾸는 코드
+-- 문짝이 두 개의 타일이므로 두 번 호출 필요
+local doorpos = vmath.vector3(174, 305, 0)
+msg.post("/level#tilemap", "set_tile", { layer_id = hash("layer1"), position = doorpos, tile = 58 })
+-- 문짝의 윗부분 타일의 위치값을 기준으로 "dy"를 1로 설정해서 문짝 아랫부분 수정
+msg.post("/level#tilemap", "set_tile", { layer_id = hash("layer1"), position = doorpos, tile = 46, dy = 1 })
+```
+
+## Adding a Tile Map to your game
+게임에 타일 맵을 추가하려면:
+
+1. 타일맵 컴포넌트를 사용할 게임 오브젝트를 만듭니다. 이 게임 오브젝트는 파일로 되어 있던지 컬렉션에서 직접 생성되었던지는 상관 없습니다.
+2. 게임 오브젝트에 마우스 오른쪽 클릭 후 Add component from file 을 선택합니다.
+3. 타일맵 파일을 선택합니다.
+
+게임 오브젝트가 타일맵을 포함하고 있으며 이제 원하는 위치에 게임 오브젝트를 배치하거나 스폰 할 수 있습니다.
+
+![Placed tile map](http://www.defold.com/static/images/2dgraphics/2dgraphics_tilemap_go.png)
 
 
 
