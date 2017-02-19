@@ -133,6 +133,32 @@ go.animate("my_object#sprite", "scale.x", go.PLAYBACK_ONCE_FORWARD, 1.5, go.EASI
 4. 스프라이트를 열어서 속성창(Properties)에서 새 메터리얼로 지정해줍니다.
 5. 게임 실행 중에 쉐이더 상수(shader constants)를 설정하려면,  sprite.set_constant() 함수와 sprite.reset_contant() 함수를 사용하면 됩니다.
 
+## Tile Maps
+타일맵은 큰 격자(grid) 공간으로 타일 소스의 타일을 조립하거나 페인팅 하게 해 주는 컴포넌트입니다. 타일맵은 일반적으로 레벨 환경을 만드는데 사용됩니다. 또한 충돌을 감지하고 물리 시뮬레이션을 위해 맵의 타일소스로부터 충돌 모형(Collision Shapes)을 사용할 수도 있습니다.
+
+#### Painting Tiles
+1. 작업하길 원하는 타일맵을 엽니다.
+2. Property 또는 Outline 창에 플래그 이슈(flagged issues)가 없는지 확인합니다.
+3. Outline 창에서 페인팅하려는 레이어를 선택하거나 생성합니다.
+4. 브러시로 사용할 타일을 선택합니다. (타일 팔레트를 보기 위해서 **Space** 키를 눌러 보세요.)
+
+![Painting tiles](http://www.defold.com/static/images/2dgraphics/2dgraphics_tilemap.png)
+
+#### Picking Tiles
+타일맵에서 타일을 직접 선택해서 브러시를 사용할 수도 있습니다. **Shift**를 누른 채로 타일을 클릭하면 브러시가 선택됩니다. **Shift**를 누른 채로 클릭과 드래그를 사용해 타일의 구역을 선택하면 더 큰 브러시를 사용할 수 있습니다.
+
+![Picking tiles](http://www.defold.com/static/images/2dgraphics/2dgraphics_tiles_pick.png)
+
+#### Erasing Tiles
+지우개 툴은 페인팅한 타일을 지우는데 사용됩니다. 지우개를 선택하려면 아래 방법들이 있습니다:
+
+1. 타일맵 메뉴에서 선택하기
+2. **Backspace**키 누르기
+3. 타일 팔레트에서 선택된 타일을 다시 클릭하기
+4. 타일맵에서 아무 빈 셀이나 선택하기
+
+#### Attaching Physics
+타일맵에 물리 기능을 첨부하는 것으로 타일과 관련된 충돌을 감지하거나 물리 시뮬레이션을 할 수 있습니다. 타일맵에 물리 기능을 붙이기 위해서는 [Physics](Physics) 문서를 참고 바랍니다.
 
 
 
