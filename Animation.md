@@ -24,3 +24,72 @@ Defold는 오브젝트 컴포넌트의 그래픽 소스로 사용할 수 있는 
 숫자로 된 모든 속성(숫자, vector3, vector4, 쿼터니온(quaterion))은 내장된 애니메이션 시스템에서 go.animate() 함수를 사용해서 애니메이션 효과를 줄 수 있으며 셋팅한 플레이백 모드(playback mode)나 이징(easing) 함수에 따라 엔진이 자동적으로 속성값들을 트위닝(tween) 합니다. 또한 이징 함수를 커스텀하게 변경할 수도 있습니다.
 
 ![](http://www.defold.com/static/images/animation/property_animation.png) ![](http://www.defold.com/static/images/animation/bounce.gif)
+
+## Playing flip-book animations
+스프라이트와 GUI 박스 노드는 플립북 애니메이션을 재생할 수 있으며 런타임시 이를 제어할 수 있습니다.
+
+#### Sprites
+스프라이트를 런타임시 애니메이션을 하기 위해서는 play_animation 메세지를 텍스쳐를 애니메이션 하길 원하는 스프라이트 컴포넌트에 보내야 합니다. 애니메이션이 플레이를 끝내자 마자, 엔진은 play_animation 메세지를 보냈던 스크립트로 animation_done 메세지를 돌려 줍니다.
+
+#### GUI box nodes
+GUI 박스 노드를 런타임시 애니메이션을 하기 위해서는 gui.play_flipbook() 함수를 사용해야 합니다. 아래 예제를 살펴보기 바랍니다.
+
+### Sprite example
+당신의 게임에 "dodge"라는 기능이 있다고 가정해 봅시다. 이는 특정 버튼을 누르면 플레이어가 회피 동작을 하게 됩니다. 당신은 4 종류의 애니메이션을 만들어서 시각적인 피드백을 주는 기능을 지원합니다:
+
+#### "idle"
+플레이어 캐릭터가 대기하고 있는 반복 애니메이션.
+#### "dodge_idle"
+A looping animation of the player character idling while being in the dodging stance.
+플레이어 캐릭터가 회피동작을 지속하고 있는 반복 애니메이션.
+#### "start_dodge"
+플레이어 캐릭터가 회피를 시작하는 일회성(play-once)의 과도기(transition) 애니메이션.
+#### "stop_dodge"
+플레이어 캐릭터가 회피를 끝내는 일회성(play-once)의 과도기(transition) 애니메이션.
+
+이 로직은 아래 스크립트 처럼 구현할 수 있습니다:
+
+```lua
+function on_input(self, action_id, action)
+    -- 버튼입력시 "dodge" 동작을 시작함
+    if action_id == hash("dodge") then
+        if action.pressed then
+            msg.post("#sprite", "play_animation", {id = hash("start_dodge")})
+            -- 회피동작 상태인지 기억하기
+            self.dodge = true
+        elseif action.released then
+            msg.post("#sprite", "play_animation", {id = hash("stop_dodge")})
+            -- 회피동작을 끝냄
+            self.dodge = false
+        end
+    end
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == hash("animation_done") then
+        -- 애니메이션의 트랜지션이 끝나고 반복 애니메이션을 시작함
+        if self.dodge then
+            msg.post("#sprite", "play_animation", {id = hash("dodge_idle")})
+        else
+            msg.post("#sprite", "play_animation", {id = hash("idle")})
+        end
+    end
+end
+```
+
+### GUI box node example
+노드의 애니메이션이나 이미지를 선택하는 중에도, 이미지 소스(아틀라스나 타일소스)와 기본 애니메이션을 한방에 할당 할 수 있습니다. 이미지 소스는 노드에 정적으로 셋팅되지만 현재 애니메이션의 플레이를 런타임시에도 변경할 수 있습니다. 스틸컷 이미지들은 한 프레임짜리 애니메이션 처럼 다뤄지므로 런타임시 이미지를 바꾼다는 것은 노드에서 각기 다른 플립북 애니메이션을 플레이 하는것과 완전히 동일합니다:
+
+```lua
+local function flipbook_done(self)
+    msg.post("#", "jump_completed")
+end
+
+function init(self)
+    local character_node = gui.get_node("character")
+	-- 노드가 이 작업을 수행하려면 재생중인 새 애니메이션/이미지와 동일한 아틀라스 또는 타일소스에 기본 애니메이션을 가지고 있어야 합니다.
+    gui.play_flipbook(character_node, "jump_left", flipbook_done)
+end
+```
+
+완료시 호출되는 선택적(optional) 함수가 제공될 수 있습니다(위 예제의 flipbook_done 함수처럼). 이는 ONCE__* 모드에서 재생되는 애니메이션으로부터 호출됩니다.
