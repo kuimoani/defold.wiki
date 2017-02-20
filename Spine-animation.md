@@ -22,3 +22,14 @@ Defold 리소스는 스파인 JSON 데이터 파일과 뼈대 슬롯(bone slots)
 
 #### Spine Node
 GUI씬에서 스파인 애니메이션을 사용하는 경우, 스파인 모델 컴포넌트 대신 스파인 GUI 노드를 사용하세요. 자세한 것은 [GUI Spine](Spine nodes) 문서를 참고 바랍니다.
+
+## Animation tools
+Defold가 지원하는 스파인 JSON 데이터 포멧은 Esoteric Software의 스파인 소프트웨어로 만들 수 있습니다. 게다가, 드래곤 본스(Dragon Bones) 또한 스파인 JSON 데이터 파일로 익스포트 할 수 있습니다.
+
+스파인은 http://esotericsoftware.com 에서 사용 가능합니다.
+
+![Spine](http://www.defold.com/static/images/spine/spine.png)
+
+드래곤 본스는 http://dragonbones.com 에서 사용 가능합니다.
+
+![Dragon Bones](http://www.defold.com/static/images/spine/dragonbones.png)
