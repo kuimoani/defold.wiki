@@ -33,3 +33,26 @@ Defold가 지원하는 스파인 JSON 데이터 포멧은 Esoteric Software의 �
 드래곤 본스는 http://dragonbones.com 에서 사용 가능합니다.
 
 ![Dragon Bones](http://www.defold.com/static/images/spine/dragonbones.png)
+
+## Importing a Spine character and animations
+스파인에서 제작한 애니메이션과 모델이 있다면, Defold로 임포트하는 과정은 간단합니다:
+
+1. 스파인 JSON 버전으로 애니메이션 데이터를 익스포트함
+2. 익스포트된 JSON 파일을 프로젝트 아무데나 복사함
+3. 모델과 관련된 모든 이미지를 프로젝트 아무데나 복사함
+4. 아틀라스 파일을 만들어 이미지들을 추가함 (아틀라스를 만드는 방법은 [2D graphics](2D graphics) 문서를 참고)
+
+![Export JSON from Spine](http://www.defold.com/static/images/spine/spine_json_export.png)
+
+드래곤 본즈(Dragon Bones)에서 작업하는 경우, 간단하게 Export Data Type을 **Spine**으로 하면 됩니다. 또한 Image Type으로는 **Images**를 선택하세요. 이렇게 하면 **.json** 파일과 필수적인 모든 이미지가 폴더로 익스포트됩니다. 그리고 나서 위의 설명대로 Defold에 추가하면 됩니다.
+
+![Export JSON from Dragon Bones](http://www.defold.com/static/images/spine/dragonbones_json_export.png)
+
+Defold에서 에니메이션 데이터와 이미지 파일을 임포트하고 셋업한 경우, 스파인 씬 파일(Spine scene file)을 생성해야 합니다:
+
+1. 새로운 스파인 씬 파일을 생성함 (메인 메뉴에서 **New > Spine Scene File** 선택)
+2. 스파인 씬 파일에서 **spine_json** 과 **atlas** 속성을 설정해서 임포트된 JSON 파일과 새로 생성한 아틀라스 파일을 참조함
+
+![Setup the Spine Scene](http://www.defold.com/static/images/spine/spine_spinescene.png)
+
+
