@@ -263,3 +263,49 @@ gui.animate(node, "outline.x", 1, gui.EASING_INOUTQUAD, 0.5)
 -- 그리고 x좌표를 100으로 이동시키기
 gui.animate(node, hash("position.x"), 100, gui.EASING_INOUTQUAD, 0.5)
 ```
+
+## Playback Modes
+애니메이션은 한 번 또는 반복적으로 재생될 수 있습니다. 애니메이션 재생 방법은 플레이백 모드(playback mode)에 의해 결정 됩니다:
+
+* go.PLAYBACK_NONE
+* go.PLAYBACK_ONCE_FORWARD
+* go.PLAYBACK_ONCE_BACKWARD
+* go.PLAYBACK_ONCE_PINGPONG
+* go.PLAYBACK_LOOP_FORWARD
+* go.PLAYBACK_LOOP_BACKWARD
+* go.PLAYBACK_LOOP_PINGPONG
+
+핑퐁(pingpong) 모드는 애니메이션을 처음엔 정방향으로 재생하고, 다음엔 역방향으로 재생합니다. GUI 속성을 애니메이션 하기 위한 모드는 아래와 같습니다:
+
+* gui.PLAYBACK_NONE
+* gui.PLAYBACK_ONCE_FORWARD
+* gui.PLAYBACK_ONCE_BACKWARD
+* gui.PLAYBACK_ONCE_PINGPONG
+* gui.PLAYBACK_LOOP_FORWARD
+* gui.PLAYBACK_LOOP_BACKWARD
+* gui.PLAYBACK_LOOP_PINGPONG
+
+## Easing
+이징(easing)은 애니메이션 값이 시간에 따라 어떻게 변화하는지를 정의합니다. 아래 이미지들은 이징의 종류별로 시간에 따른 변화를 그래프로 설명하고 있습니다.
+
+go.animate() 를 호출할 때 사용하는 적당한 값은 go.EASING_LINEAR, go.EASING_INBACK, go.EASING_OUTBACK 등이 있습니다.
+
+gui.animate() 를 호출할 때  사용하는 값은 gui.EASING_LINEAR, gui.EASING_INBACK, gui.EASING_OUTBACK 등입니다.
+
+![](http://www.defold.com/static/images/properties/easing_linear.png) ![](http://www.defold.com/static/images/properties/easing_inback.png) ![](http://www.defold.com/static/images/properties/easing_outback.png) ![](http://www.defold.com/static/images/properties/easing_inoutback.png) ![](http://www.defold.com/static/images/properties/easing_outinback.png) ![](http://www.defold.com/static/images/properties/easing_inbounce.png) ![](http://www.defold.com/static/images/properties/easing_outbounce.png) ![](http://www.defold.com/static/images/properties/easing_inoutbounce.png) ![](http://www.defold.com/static/images/properties/easing_outinbounce.png) ![](http://www.defold.com/static/images/properties/easing_inelastic.png) ![](http://www.defold.com/static/images/properties/easing_outelastic.png) ![](http://www.defold.com/static/images/properties/easing_inoutelastic.png) ![](http://www.defold.com/static/images/properties/easing_outinelastic.png) ![](http://www.defold.com/static/images/properties/easing_insine.png) ![](http://www.defold.com/static/images/properties/easing_outsine.png) ![](http://www.defold.com/static/images/properties/easing_inoutsine.png) ![](http://www.defold.com/static/images/properties/easing_outinsine.png) ![](http://www.defold.com/static/images/properties/easing_inexpo.png) ![](http://www.defold.com/static/images/properties/easing_outexpo.png) ![](http://www.defold.com/static/images/properties/easing_inoutexpo.png) ![](http://www.defold.com/static/images/properties/easing_outinexpo.png) ![](http://www.defold.com/static/images/properties/easing_incirc.png) ![](http://www.defold.com/static/images/properties/easing_outcirc.png) ![](http://www.defold.com/static/images/properties/easing_inoutcirc.png) ![](http://www.defold.com/static/images/properties/easing_outincirc.png) ![](http://www.defold.com/static/images/properties/easing_inquad.png) ![](http://www.defold.com/static/images/properties/easing_outquad.png) ![](http://www.defold.com/static/images/properties/easing_inoutquad.png) ![](http://www.defold.com/static/images/properties/easing_outinquad.png) ![](http://www.defold.com/static/images/properties/easing_incubic.png) ![](http://www.defold.com/static/images/properties/easing_outcubic.png) ![](http://www.defold.com/static/images/properties/easing_inoutcubic.png) ![](http://www.defold.com/static/images/properties/easing_outincubic.png) ![](http://www.defold.com/static/images/properties/easing_inquart.png) ![](http://www.defold.com/static/images/properties/easing_outquart.png) ![](http://www.defold.com/static/images/properties/easing_inoutquart.png) ![](http://www.defold.com/static/images/properties/easing_outinquart.png) ![](http://www.defold.com/static/images/properties/easing_inquint.png) ![](http://www.defold.com/static/images/properties/easing_outquint.png) ![](http://www.defold.com/static/images/properties/easing_inoutquint.png) ![](http://www.defold.com/static/images/properties/easing_outinquint.png)
+
+### Custom easing
+값의 모음(set of values)으로 벡터(vector)를 정의해서 위에서 미리 정의된 이징 상수(easing constants) 대신에 이징 커브(easing curve)를 커스텀하게 만들 수 있습니다:
+
+```lua
+local values = { 0, 0, 0, 0, 0, 0, 0, 0,
+                 1, 1, 1, 1, 1, 1, 1, 1,
+                 0, 0, 0, 0, 0, 0, 0, 0,
+                 1, 1, 1, 1, 1, 1, 1, 1,
+                 0, 0, 0, 0, 0, 0, 0, 0,
+                 1, 1, 1, 1, 1, 1, 1, 1,
+                 0, 0, 0, 0, 0, 0, 0, 0,
+                 1, 1, 1, 1, 1, 1, 1, 1 }
+local square_easing = vmath.vector(values)
+go.animate("go", "position.y", go.PLAYBACK_LOOP_PINGPONG, 100, square_easing, 2.0)
+```
