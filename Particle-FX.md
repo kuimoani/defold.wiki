@@ -18,6 +18,7 @@
 파티클FX 파일을 생성하고 열어보면 Outline창에서 마우스 오른쪽 버튼을 눌러 emiter와 modifier를 추가할 수 있습니다.
 
 ![](http://www.defold.com/static/images/particlefx/effect_outline.png)
+
 ![](http://www.defold.com/static/images/particlefx/emitter_properties.png)
 
 
