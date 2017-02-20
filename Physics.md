@@ -37,3 +37,30 @@ Defold는 2D 물리 시뮬레이션을 위해 [Box2D](http://www.box2d.org/) 물
 **Type** 속성은 충돌 오브젝트의 종류("Dynamic", "Kinematic", "Static", "Trigger")를 설정하는데 사용됩니다. "Dynamic"으로 설정하면 **Mass**(질량) 속성을 0이 아닌 값으로 설정해야 합니다. 또한 동적(Dynamic) 혹은 정적(Static) 오브젝트를 위해서는 **Friction**(마찰력) 과 **Restitution**(반발력) 값을 설정 해야 합니다.
 
 > 만약 "Dynamic"  타입으로 설정하고 mass를 0이 아닌 값으로 셋팅하는 것을 깜빡 한다면 컴파일시 에러가 발생합니다: **"ERROR: GAMESYS: Invalid mass 0.000000 for shape type 0"**
+
+## Friction
+마찰력은 오브젝트가 다른 오브젝트과 붙어서 현실감 있게 미끄러지게 만드는 것을 가능하게 합니다. 이 값은 일반적으로 0(마찰력이 전혀없으므로 엄청 미끌거림)과 1(강력한 마찰력으로 엄청 거칠어짐) 사이로 설정되며 양수 값(positive value)만 유효합니다.
+
+마찰력의 강도는 수직항력(normal force: 쿨롱 마찰(Coulomb friction)으로도 불림)에 비례합니다. 마찰력이 두 모형(shapes) 사이에서 계산되면, 두 오브젝트의 마찰값이 기하평균(geometric mean)에 의해 결합됩니다.
+
+```lua
+combined_friction = math.sqrt(shape1_friction * shape2_friction)
+```
+
+즉, 두 오브젝트 중 하나라도 마찰이 없는 경우에 이들 사이의 접촉면은 마찰이 없는 것으로 계산됩니다.
+
+## Restitution
+반발력 값은 오브젝트의 탄성(bounciness)을 설정합니다. 이 값은 일반적으로 0(비탄성 충돌로서 오브젝트가 전혀 튕기지 않음)에서 1(완전한 탄성 충돌로서 오브젝트의 속도와 같은 값으로 튕겨나감) 사이로 설정 됩니다.
+
+두 오브젝트 사이의 반발력은 아래 공식으로 결합됩니다.
+
+```lua
+combined_restitution = math.max(shape1_restitution, shape2_restitution)
+```
+
+> 모형(shape)이 여러 개의 접촉면(multiple contacts)으로 개발 되었다면, Box2D가 iterative solver(반복적으로 물리 충돌을 해결하는 해결사)를 사용하기 때문에 반발력은 대략적으로 시뮬레이션 됩니다. 또한 Box2D는 충돌 속도가 너무 작을 때에는 비탄성 충돌(inelastic collisions)을 사용하여 bounce-jitter(바운스시에 덜덜 떨리는 현상)를 방지합니다.
+
+## Linear and angular damping
+감쇠(damping)는 몸체의 선형(linear) 속도와 각형(angular) 속도를 감소 시킵니다. 이는 접촉면에서만 발생하는 마찰력과는 다르며, 공기보다 무거운 공간을 지나가듯이 떠다니는 것을 표현하는데 사용됩니다. 유효한 값은 0부터 1까지의 값입니다.
+
+Box2D는 안정성과 성능때문에 감쇠값을 대략적으로 계산합니다. 작은 값의 감쇠 효과는 시간 흐름에 영향을 받지 않는 반면, 큰 감쇠 값은 시간 흐름에 따라 달라집니다. 만약 고정된 시간 간격(fixed time step)으로 게임을 실행한다면, 이것은 문제가 되지 않습니다.
