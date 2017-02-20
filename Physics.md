@@ -32,7 +32,7 @@ Defold는 2D 물리 시뮬레이션을 위해 [Box2D](http://www.box2d.org/) 물
 
 ![Physics properties](http://www.defold.com/static/images/physics/physics_properties.png)
 
-"Collision Shape" 속성은 일반 원시 모형(primitive shape)을 사용하지 않는 타일맵의 지형(geometry)을 사용합니다. 자세한 것은 [Tilesource collision shapes](#Tilesource collision shapes) 에서 살펴 보도록 하겠습니다.
+"Collision Shape" 속성은 일반 원시 모형(primitive shape)을 사용하지 않는 타일맵의 지형(geometry)을 사용합니다. 자세한 것은 [Tilesource collision shapes](#tilesource-collision-shapes) 에서 살펴 보도록 하겠습니다.
 
 **Type** 속성은 충돌 오브젝트의 종류("Dynamic", "Kinematic", "Static", "Trigger")를 설정하는데 사용됩니다. "Dynamic"으로 설정하면 **Mass**(질량) 속성을 0이 아닌 값으로 설정해야 합니다. 또한 동적(Dynamic) 혹은 정적(Static) 오브젝트를 위해서는 **Friction**(마찰력) 과 **Restitution**(반발력) 값을 설정 해야 합니다.
 
