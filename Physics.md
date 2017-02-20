@@ -163,3 +163,39 @@ collision_response 메세지는 오브젝트의 실제 교차구간(intersection
 상대 충돌 오브젝트의 충돌 그룹 (hash)
 
 오브젝트를 완벽하게 분리해야하는 게임의 경우, contact_point_response 메세지는 필요한 모든 정보를 제공합니다. 하지만 충돌 쌍(collision pair)이 주어지므로, 프레임 마다 다수의 contact_point_response 메세지가 수신될 수 있습니다.
+
+## Triggers
+트리거는 가벼운 충돌 오브젝트입니다. 트리거와 충돌하면 collision_response 메세지가 전송됩니다. 게다가 트리거는 충돌이 시작(begin)되었거나 끝(end)났을 경우 특별한 trigger_response 또한 전송합니다. 이 메세지에는 아래 필드가 있습니다.
+
+#### other_id
+충돌 오브젝트가 충돌한 인스턴스의 아이디 (hash)
+#### enter
+상호작용을 시작했다면 true, 상호작용을 끝냈다면 false.
+
+## Resolving Kinematic collisions
+키네마틱 충돌 오브젝트를 사용하면 충돌을 스스로 해결하고 침투된 오브젝트를 움직여야 합니다. 오브젝트의 분리를 대충 구현하자면 아래와 같습니다.
+
+```lua
+function on_message(self, message_id, message, sender)
+  -- 충돌 다루기
+  if message_id == hash("contact_point_response") then
+    local newpos = go.get_position() + message.normal * message.distance
+    go.set_position(newpos)
+  end
+end
+```
+
+이 코드는 상대 물리 오브젝트가 키네마틱 오브젝트를 뚫고 들어왔을 경우 서로 떼어놓는 처리를 하지만, 이는 많은 경우에 너무 나가거나(overshoots) 흔들려(jitter) 보이게 됩니다. 키네마틱 오브젝트를 충돌로부터 적절하게 처리하려면 아래와 같은 상황을 고려해야 합니다.
+
+![Physics collision](http://www.defold.com/static/images/physics/physics_collision.png)
+
+여기서 우리는 Object A와 Object B, 두 개의 contact point 메세지를 얻을 것입니다. 위의 단순한 분리 과정을 실행하면, 침투 벡터(penetration vectors)가 각각 추가되어, 아래 처럼 분리될 것입니다.
+
+![Physics separation naive](http://www.defold.com/static/images/physics/physics_separate_naive.png)
+
+대신, 우리는 접촉 지점(contact point)을 반복하면서 이미 이전 분리(previous separation)가 완전히 혹은 부분적으로 해결되었는지 확인해야 합니다. 위의 충돌 예제에서는 Object A 에서부터 Character Collision Shape의 분리작업을 시작합니다.
+
+![Physics separation, step 1](http://www.defold.com/static/images/physics/physics_separate_1.png)
+
+우리는 Object A의 법선을 따라서 캐릭터 오브젝트를 침투거리(위에서 붉은색 점선 화살표)만큼 이동시킵니다. Object B의 법선을 따라 우리가 수행해야 하는 마지막 움직임이 이미 첫번째로 분리된 Object A에 대하여 부분적으로 겹쳐진 것을 쉽게 알 수 있습니다. 우리는 원래의 화살표(녹색 점선) 대신에 녹색으로 채워진 화살표의 벡터를 따라 분리작업을 하기만 하면 됩니다.
+
