@@ -100,3 +100,23 @@ Group: "enemies", Mask: "players, bullets"
 #### World
 Group: "world", Mask: "players, enemies"
 
+## Tilesource collision shapes
+Defold 에디터에는 타일 소스를 위한 물리 모양(shape)을 빠르게 생성하는 도구가 있습니다. 타일소스 에디터에서, 충돌을 위해 기초로 사용할 이미지를 선택하기만 하면 됩니다. 이 에디터는 100%로 투명하지 않은 픽셀을 고려하여, 각 타일 주변으로 볼록한 모형(convex shape)을 자동으로 생성합니다.
+
+![Physics tilesource](http://www.defold.com/static/images/physics/physics_tilesource.png)
+
+이 에디터는 타일에 할당된 충돌 그룹의 색상으로 이 모형(shape)들을 그려줍니다. 타일 소스당 여러 개의 충돌 그룹을 가질 수 있으며 에디터에 의해 그룹 색상이 자동으로 선택됩니다.
+
+![Add collision group](http://www.defold.com/static/images/physics/physics_add_collision_group.png)
+
+타일 물리 모양(tile physics shape)을 특정한 충돌 그룹으로 설정하고 싶다면, group을 선택하고 shape을 클릭하세요. 이들 충돌 그룹으로부터 타일 모형(tile shape)을 삭제하려면, "Tile source"의 최상위(root)를 선택하고 타일을 클릭하세요.
+
+타일 소스로부터 충돌 모형(collision shape)을 사용하려면, 원하는 게임 오브젝트에 충돌 오브젝트(Collision Object)를 만들고 Collision Shape 속성에 타일 소스를 선택하면 됩니다.
+
+![Physics level example](http://www.defold.com/static/images/physics/physics_level.png)
+
+1. 타일 맵에 연결된 타일소스가 충돌을 위해 설정된 이미지를 가지고 있는지 확인하세요. 이는 에디터 창에서 텍스쳐의 상단에 선으로 렌더링 되어야 합니다.
+2. 충돌을 지원하는 타일들에 대하여 타일 소스의 충돌 그룹이 색칠 되었는지 확인하세요.
+3. 추가한 충돌 오브젝트 컴포넌트의 타입을 Static으로 설정하세요.
+4. Group과 Mask 속성을 설정하세요.
+5. 타일을 사용하여 충돌시키려는 충돌 오브젝트의 Group과 Mask 속성값을 확인하세요.
