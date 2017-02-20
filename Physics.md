@@ -36,4 +36,4 @@ Defold는 2D 물리 시뮬레이션을 위해 [Box2D](http://www.box2d.org/) 물
 
 **Type** 속성은 충돌 오브젝트의 종류("Dynamic", "Kinematic", "Static", "Trigger")를 설정하는데 사용됩니다. "Dynamic"으로 설정하면 **Mass**(질량) 속성을 0이 아닌 값으로 설정해야 합니다. 또한 동적(Dynamic) 혹은 정적(Static) 오브젝트를 위해서는 **Friction**(마찰력) 과 **Restitution**(반발력) 값을 설정 해야 합니다.
 
-만약 "Dynamic"  타입으로 설정하고 mass를 0이 아닌 값으로 셋팅하는 것을 깜빡 한다면 컴파일시 에러가 발생합니다: **"ERROR: GAMESYS: Invalid mass 0.000000 for shape type 0"**
+> 만약 "Dynamic"  타입으로 설정하고 mass를 0이 아닌 값으로 셋팅하는 것을 깜빡 한다면 컴파일시 에러가 발생합니다: **"ERROR: GAMESYS: Invalid mass 0.000000 for shape type 0"**
