@@ -18,3 +18,29 @@ Defold는 3D 에셋이나 모델을 컬렉션에 포함해서 3D 컨텐츠를 �
 
 ![Imported model assets](http://www.defold.com/static/images/model/imported_assets.png)
 
+## Creating a model component
+모델 컴포넌트는 다른 게임 오브젝트 컴포넌트와 마찬가지로 아래 두 가지 방법으로 생성할 수 있습니다:
+
+1. **Project Explorer**창에서 마우스 오른쪽 버튼을 누르고 **New > Model File** 선택해서 **Model file** 생성하기
+2. **Outline**창에서 게임 오브젝트에 마우스 오른쪽 버튼 누르고 **Add Component** 선택하고 **Model**을 선택해서 게임 오브젝트에 직접 내장(embed)되는 컴포넌트 생성하기
+
+![Model in game object](http://www.defold.com/static/images/model/model.png)
+
+배치된 모델은 몇 가지 속성을 지정할 수 있습니다.
+
+#### Mesh
+이 속성은 사용할 메쉬를 포함하는 Collada **.dae** 파일을 참조합니다.
+#### Material
+이 속성은 텍스쳐를 입힌 3D 오브젝트를 위한 메터리얼을 설정합니다. 기본으로 사용할 수 있는 내장 "model.material" 파일을 제공합니다.
+#### Texture
+이 속성은 오브젝트에 반영할 텍스쳐 이미지 파일을 지정합니다.
+#### Skeleton
+이 속성은 애니메이션을 위한 스켈레톤을 포함하는 Collada **.dae** 파일을 참조합니다.
+#### Animations
+이 속성은 모델에서 사용하려는 애니메이션을 포함하는 **Animation Set File**을 참조합니다.
+#### Default Animation
+이 속성은 모델에서 자동적으로 플레이 될 기본 애니메이션(Animation Set 으로부터)을 지정합니다.
+
+배치된 모델 컴포넌트를 사용해서 컴포넌트와 캡슐화된 게임 객체를  자유롭게 다루고 편집할 수 있으며, 일반 씬 에디터(**Scene Editor**) 도구를 사용하여 모델을 취향대로 자유롭게 이동(move), 회전(rotate), 확대축소(scale)할 수 있습니다.
+
+![Wiggler ingame](http://www.defold.com/static/images/model/ingame.png)
