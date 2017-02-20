@@ -41,11 +41,11 @@
 * F키를 누르면 Curve Editor의 곡선 전체가 보이게끔 크기를 자동으로 맞춥니다(auto-zoom).
 
 ### Spread
-속성에 두 개의 필드가 있는 경우, 첫번째 필드는 값(value)이고 두번째 필드는 스프레드(Spread)입니다. 값(value)은 당신이 지정한 키의 값이고, 스프레드(Spread)는 스폰된 각 파티클에 반영되는 랜덤값의 범위입니다. 예를 들어 값이 50이고 스프레드가 10이면, 스폰된 각 파티클은 50을 기준으로 +/- 10의 값을 가지게 됩니다.
+속성에 두 개의 필드가 있는 경우, 첫번째 필드는 값(value)이고 두번째 필드는 스프레드(Spread)입니다. 값(value)은 당신이 기준으로 지정한 값이고, 스프레드(Spread)는 스폰된 각 파티클에 반영되는 랜덤값의 범위입니다. 예를 들어 값이 50이고 스프레드가 10이면, 스폰된 각 파티클은 50을 기준으로 +/- 10의 값을 가지게 됩니다.
 
 ## Reference
 
-### Emitter Properties
+### Emitter Properties (방사체 속성들)
 * Id - emitter 식별자 (특별한 emitter를 위해 렌더링 상수(render constants)를 설정해야 할 때 사용됨)
 * Mode - emitter가 실행기간(duration)에 도달하면 멈출지(once), 재시작할지(loop) 설정함
 * Duration - 몇 초 동안 파티클 입자를 방출(emit)할지 설정
@@ -66,8 +66,8 @@
 	* Cone - 3D 원뿔은 아래쪽 코너에서 원뿔의 윗방향으로 파티클을 방출함. Emitter Size X 값으로 상단의 지름을 설정하고 Y 값으로 높이를 설정함
 * Start Delay - 파티클FX가 시작된 후 emitter가 파티클을 방출하기 전까지 얼마나 대기할지 설정함
 
-### Keyable Emitter Properties
-이들 속성들은 값(value)과 스프레드(spread)라는 2개의 필드를 가지고 있습니다. 이 값들은 emitter의 플레이 시간(duration) 동안 키를 조절할 수 있습니다. 스프레드는 각각 스폰된 파티클 입자들이 랜덤하게 변하는 값의 범위를 어떻게 할 것인지 정의합니다. 스프레드는 현재 값에 합산됩니다.
+### Keyable Emitter Properties (조정 가능한 방사체 속성들)
+이들 속성들은 값(value)과 스프레드(spread)라는 2개의 필드를 가지고 있습니다. 이 값들은 emitter의 플레이 시간(duration) 동안 조정할 수 있습니다. 스프레드는 각각 스폰된 파티클 입자들이 랜덤하게 변하는 값의 범위를 어떻게 할 것인지 정의합니다. 스프레드는 현재 값에 합산됩니다.
 
 * Spawn Rate - 초당 얼마나 많은 파티클을 방출할지 설정
 * Emitter Size X/Y/Z - emitter 모형(shape)의 크기(dimensions)(위의 설명 참고)
@@ -75,4 +75,33 @@
 * Initial Speed - 스폰된 파티클에 초반에 얼마나 빨리 움직이는지 설정
 * Initial Size - 스폰된 파티클이 초반에 얼마나 큰지 설정
 * Initial Red/Green/Blue/Alpha - 파티클들의 컬러 값들을 설정
+
+### Keyable Particle Properties (조정 가능한 파티클 속성들)
+이 속성값들은 파티클의 수명에 따라 조정(keying)될 수 있습니다.
+
+* Life Scale - 파티클의 크기를 수명동안 얼마나 확대축소할지 설정
+* Life Red/Green/Blue/Alpha - 파티클의 색상을 수명동안 어떻게 색칠(tint)할지 설정
+
+### Modifier Properties (수정자 속성들)
+* Position/rotation - 부모와 상대적인(relative) modifier를 변형(transform)
+* 종류
+	* Acceleration - 위치값이 없는(no position) 가속도의 방향. 중력 같은걸 표현할 때 이 값을 사용함
+	* Drag - 입자의 속도에 비례하여 가속을 감속시키는 저항값. 공기 저항이나 유체(fluid) 같은걸 표현 할 때 이 값을 사용함
+	* Radial - 방사형(radial)은 중심에서 파티클을 방사하거나 중심으로 끌어 당김. 작은 행성 같은걸 표현할 때 사용함
+	* Vortex - 회오리형(vortex)은 중심점 주위에 원형이나 나선형 방향으로 파티클 입자들에 영향을 줌. 블랙홀이나 토네이도 같은걸 표현할 때 사용
+* Max Distance - 파티클 입자들이 현재 Modifier에 영향을 받게 되는 최대 거리를 설정함. Radial과 Vortex에서만 설정 가능함.
+
+![](http://www.defold.com/static/images/particlefx/drag.png)
+
+![](http://www.defold.com/static/images/particlefx/radial.png)
+
+![](http://www.defold.com/static/images/particlefx/acceleration.png)
+
+![](http://www.defold.com/static/images/particlefx/vortex.png)
+
+### Keyable Modifier Properties (조정 가능한 수정자 속성들)
+이들 속성들은 값(value)과 스프레드(spread)라는 2개의 필드를 가지고 있습니다. 이 값들은 emitter의 플레이 시간(duration) 동안 조정될 수 있습니다. 스프레드는 각각 스폰된 파티클 입자들이 랜덤하게 변하는 값의 범위를 어떻게 할 것인지 정의합니다. 스프레드는 현재 값에 합산됩니다.
+
+* Magnitude - 수정자가 파티클에 미치는 효과의 양을 설정함
+
 
