@@ -16,3 +16,24 @@ Defold는 2D 물리 시뮬레이션을 위해 [Box2D](http://www.box2d.org/) 물
 
 #### Triggers
 트리거는 간단한 충돌을 등록하는 오브젝트입니다. 이는 어떤 오브젝트(플레이어 캐릭터 같은)가 특정한 지점에 도달했을 때 발생하는 이벤트가 필요한 게임로직에 유용합니다.
+
+## Editing collision objects
+에디터는 충돌 오브젝트를 게임 오브젝트에 쉽게 배치할 수 있게 해 줍니다.
+
+![Physics collision object](http://www.defold.com/static/images/physics/physics_collisionobject.png)
+
+충돌 오브젝트는 하나 혹은 그 이상의 물리 모형(physics shapes)으로 구성됩니다.
+
+* Box shapes
+* Sphere shapes
+* Capsule shapes (3D 물리에서만 동작함!)
+
+당신은 위의 모형(shape)을 추가하고 변형 도구(transform tool)을 사용하여 스케일, 회전, 포지션을 수정할 수 있습니다. 각 충돌 오브젝트는 아래와 같은 속성들을 가집니다.
+
+![Physics properties](http://www.defold.com/static/images/physics/physics_properties.png)
+
+"Collision Shape" 속성은 일반 원시 모형(primitive shape)을 사용하지 않는 타일맵의 지형(geometry)을 사용합니다. 자세한 것은 [Tilesource collision shapes](#Tilesource collision shapes) 에서 살펴 보도록 하겠습니다.
+
+**Type** 속성은 충돌 오브젝트의 종류("Dynamic", "Kinematic", "Static", "Trigger")를 설정하는데 사용됩니다. "Dynamic"으로 설정하면 **Mass**(질량) 속성을 0이 아닌 값으로 설정해야 합니다. 또한 동적(Dynamic) 혹은 정적(Static) 오브젝트를 위해서는 **Friction**(마찰력) 과 **Restitution**(반발력) 값을 설정 해야 합니다.
+
+만약 "Dynamic"  타입으로 설정하고 mass를 0이 아닌 값으로 셋팅하는 것을 깜빡 한다면 컴파일시 에러가 발생합니다: **"ERROR: GAMESYS: Invalid mass 0.000000 for shape type 0"**
