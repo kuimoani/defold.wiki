@@ -120,3 +120,46 @@ Defold 에디터에는 타일 소스를 위한 물리 모양(shape)을 빠르게
 3. 추가한 충돌 오브젝트 컴포넌트의 타입을 Static으로 설정하세요.
 4. Group과 Mask 속성을 설정하세요.
 5. 타일을 사용하여 충돌시키려는 충돌 오브젝트의 Group과 Mask 속성값을 확인하세요.
+
+## Collision messages
+두 오브젝트가 충돌하면, 엔진은 두 오브젝트의 컴포넌트 모두에게 메세지를 브로드캐스트 합니다.
+
+### collision_response
+이 메세지는 모든 충돌 오브젝트에 대해 전송되며 아래의 필드를 설정합니다.
+
+#### other_id
+충돌 오브젝트가 충돌한 상대 인스턴스의 아이디 (hash)
+#### other_position
+충돌 오브젝트가 충돌한 상대 인스턴스의 월드 좌표 (vector3)
+#### group
+상대 충돌 오브젝트의 충돌 그룹 (hash)
+
+collision_response 메세지는 오브젝트의 실제 교차구간(intersection)에 대해 자세한 정보가 필요 없는 충돌을 해결하는데 적합합니다. 예를 들어 총알이 적을 맞췄음을 감지하려는 경우가 있습니다. 각 프레임마다 충돌하는 오브젝트 쌍(pair)을 위해 메세지 중 하나만 전송됩니다.
+
+### contact_point_response
+이 메세지는 충돌하는 오브젝트 중 하나가 Dynamic 이거나 Kinematic일 경우 전송되며 아래의 필드를 설정합니다.
+
+#### position
+충돌 지점(contact point)의 월드 포지션 (vector3)
+#### normal
+상대 오브젝트에서 현재 오브젝트를 향한 충돌 지점(contact point)의 월드 공간(world space)에서의 법선 (vector3)
+#### relative_velocity
+상대 오브젝트에서 관찰된 충돌 오브젝트의 상대속도 (vector3)
+#### distance
+오브젝트간의 거리(양수(+)로 된 number)
+#### applied_impulse
+접촉이 일으킨 충격량 (number)
+#### life_time
+접촉의 수명 (현재 사용되지 않음!) (number)
+#### mass
+현재 충돌 오브젝트의 kg 질량 (number)
+#### other_mass
+상대 충돌 오브젝트의 kg 질량 (number)
+#### other_id
+상대 충돌 오브젝트의 인스턴스 아이디 (hash)
+#### other_position
+상대 충돌 오브젝트의 월드좌표 (vector3)
+#### group
+상대 충돌 오브젝트의 충돌 그룹 (hash)
+
+오브젝트를 완벽하게 분리해야하는 게임의 경우, contact_point_response 메세지는 필요한 모든 정보를 제공합니다. 하지만 충돌 쌍(collision pair)이 주어지므로, 프레임 마다 다수의 contact_point_response 메세지가 수신될 수 있습니다.
