@@ -87,3 +87,54 @@ end
 -- master gain을 +6 dB 로 설정하기 (math.pow(10, 6/20))
 sound.set_group_gain("master", 1.995)
 ```
+
+## Gating sounds
+만약 게임이 특정 이벤트마다 동일한 사운드로 재생되고 이 이벤트가 자주 트리거 된다면, 동일 사운드를 거의 동시에 재생되어 버리는 문제가 발생합니다. 눈에 띄는 현상으로는 위상 변이(phase-shift ) 현상이 생기는 문제가 있습니다.
+
+![Phase shift](http://www.defold.com/static/images/sound/sound_phase_shift.png)
+
+이 문제를 해결하는 가장 쉬운 방법은 사운드 메세지를 필터링하는 기능(gate)을 만들어 특정 시간 간격 내에서는 동일한 사운드가 재생되는 것을 막는 방법이 있습니다.
+
+```lua
+-- gate_time 시간 내에서 동일한 사운드가 재생되는걸 막자
+local gate_time = 0.3
+
+function init(self)
+	-- 재생된 사운드의 타이머들을 테이블로 관리하고 매 프레임마다 "gate_time" 초가 될 때까지 카운트 다운함. 그리고 나서 삭제
+	self.sounds = {}
+end
+
+function update(self, dt)
+	-- 저장된 타이머들을 카운트 다운 함
+	for k,_ in pairs(self.sounds) do
+		self.sounds[k] = self.sounds[k] - dt
+		if self.sounds[k] < 0 then
+			self.sounds[k] = nil
+		end
+	end
+end
+
+function on_message(self, message_id, message, sender)
+	if message_id == hash("play_gated_sound") then
+		-- 현재 게이팅 테이블(gating table)에 없는 사운드만 재생하자
+		if self.sounds[message.soundcomponent] == nil then
+			-- 테이블에 사운드 타이머를 저장함
+			self.sounds[message.soundcomponent] = gate_time
+			-- "play_sound" 메세지를 실제 타겟으로 보냄
+			msg.post(message.soundcomponent, "play_sound", { gain = message.gain })
+		else
+            -- 재생하려는 사운드를 막았음
+			print("gated " .. message.soundcomponent)
+		end
+	end
+end
+```
+
+게이트(gate)를 사용하려면, 간단히 "play_gated_sound" 메세지에 타겟 사운드 컴포넌트와 사운드 게인(gain)을 지정해서 전송하면 됩니다. 이 게이트는 게이트가 열려 있다면 "play_sound" 메세지를 타겟 사운드 컴포넌트로 보내게 됩니다.
+
+```lua
+msg.post("/sound_gate#script", "play_gated_sound", { soundcomponent = "/sounds#explosion1, gain = 1.0 })
+```
+
+> "play_sound"는 Defold 엔진에 의해 예약된 이름이므로 게이트는 이 메세지를 들을 수 없습니다. 예약된 메세지 이름을 사용하면 예기치 않은 동작이 발생할 수 있습니다.
+
