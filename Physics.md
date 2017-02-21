@@ -199,3 +199,31 @@ end
 
 우리는 Object A의 법선을 따라서 캐릭터 오브젝트를 침투거리(위에서 붉은색 점선 화살표)만큼 이동시킵니다. Object B의 법선을 따라 우리가 수행해야 하는 마지막 움직임이 이미 첫번째로 분리된 Object A에 대하여 부분적으로 겹쳐진 것을 쉽게 알 수 있습니다. 우리는 원래의 화살표(녹색 점선) 대신에 녹색으로 채워진 화살표의 벡터를 따라 분리작업을 하기만 하면 됩니다.
 
+Object B에서 이전 움직임(previous movement)의 거리를 계산하는 것은 간단합니다.
+
+![Physics projection](http://www.defold.com/static/images/physics/physics_projection.png)
+
+이 거리는 Object B에 대한 Object A의 침투벡터를 투영하여 계산할 수 있습니다. 마지막 이동(movement)을 찾으려면 그저 원래의 침투 백터에서 l을 빼면(subtract) 됩니다. 임의의 침투 수가 있다면, 벡터로 실제 이동값들을 합산하고 각 침투벡터에 대하여 차례대로 투영하면 됩니다.  전체 구현은 아래와 같습니다.
+
+```lua
+function on_message(self, message_id, message, sender)
+    -- 충돌 다루기
+    if message_id == hash("contact_point_response") then
+        -- 충돌에서 벗어나는데 필요한 정보 얻기
+        -- 여러번 충돌지점을 되돌리면서, 누적해가며 이동하는 방법으로 계산 해야함
+        if message.distance > 0 then
+            -- 우선 누적된 보정값에 침투 벡터를 투영합니다.
+            local proj = vmath.project(self.correction, message.normal * message.distance)
+            if proj < 1 then
+                -- 넘어가버리지 않도록 투사(projections)에 신경 쓸것
+                local comp = (message.distance - message.distance * proj) * message.normal
+                -- 보상(compensation) 반영하기
+                go.set_position(go.get_position() + comp)
+                -- 보정값을 누적합산하기
+                self.correction = self.correction + comp
+            end
+        end
+    end
+end
+```
+
