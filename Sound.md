@@ -41,3 +41,49 @@ Sound는 프로젝트에 있는 사운드 파일로 설정되며 Wave나 Ogg Vor
 4. "master" 그룹에 셋팅된 게인(gain). 이는 sound.set_group_gain(hash("master")) 로 변경 가능
 
 위의 4단계의 게인(gain)을 곱하여 최총 출력 게인(gain)을 계산합니다. 기본 게인(gain)은 어디에서나 1.0입니다. (0 dB)
+
+## Sound groups
+사운드 그룹의 이름이 지정된 사운드 컴포넌트는 해당 이름의 사운드 그룹에 속하게 됩니다. 만약 그룹을 지정하지 않았다면 기본적으로 "master" 그룹에 할당됩니다. 또한 사운드 컴포넌트의 그룹을 명시적으로 "master" 그룹을 지정해도 됩니다.
+
+몇 함수는 사용가능한 모든 그룹을 가져와 그룹의 이름을 알아내고 게인(gain), rms( http://en.wikipedia.org/wiki/Root_mean_square 참고), 피크 게인(peak gain)을 얻거나 설정할 수 있습니다. 또한 대상 디바이스의 음악 플레이어가 실행중인지 테스트하는 함수도 있습니다.
+
+```lua
+-- 아이폰이나 안드로이드 디바이스에서 사운드가 플레이 중이라면, 모든 소리를 줄여버림
+if sound.is_music_playing() then
+    for i, group_hash in ipairs(sound.get_groups()) do
+        sound.set_group_gain(group_hash, 0)
+    end
+end
+```
+
+이 그룹들은 해쉬(hash) 값으로 식별됩니다. 문자열로 된 이름은 sound.get_group_name() 을 사용하여 가져올 수 있으며 이 이름은 개발도구에서 사운드 그룹 이름을 표시해야할 경우 사용될 수 있습니다. (예들 들어 사운드를 조절하는 믹서 등)
+
+![Sound group mixer](http://www.defold.com/static/images/sound/sound_mixer.png)
+
+> 릴리즈된 빌드에서는 사용할 수 없으므로 사운드 그룹의 문자열값에 의존하는 코드를 작성하면 안됩니다.
+
+모든 값은 0과 1.0(0 dB) 사이의 값입니다. 데시벨로 변환하려면, 간단하게 db = 20 * math.log10(gain) 표준공식을 사용하면 됩니다.
+
+```lua
+for i, group_hash in ipairs(sound.get_groups()) do
+	-- 문자열 이름은 디버그 빌드에서만 사용가능함. 릴리즈빌드에선 "unknown_*"라고 반환됨
+	local name = sound.get_group_name(group_hash)
+    local gain = sound.get_group_gain(group_hash)
+
+    -- 데시벨로 변환하기
+	local db = 20 * math.log10(gain)
+
+    -- RMS (gain Root Mean Square) 얻기. 왼쪽 오른쪽 채널 분리
+	local left_rms, right_rms = sound.get_rms(group_hash, 2048 / 65536.0)
+    left_rmsdb = 20 * math.log10(left_rms)
+	right_rmsdb = 20 * math.log10(right_rms)
+
+	-- gain peak 얻기. 왼쪽 오른쪽으로 분리
+	left_peak, right_peak = sound.get_peak(group_hash, 2048 * 10 / 65536.0)
+    left_peakdb = 20 * math.log10(left_peak)
+	right_peakdb = 20 * math.log10(right_peak)
+end
+
+-- master gain을 +6 dB 로 설정하기 (math.pow(10, 6/20))
+sound.set_group_gain("master", 1.995)
+```
