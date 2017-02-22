@@ -44,3 +44,50 @@
 
 > 기본 메터리얼은 성능상의 이유로 그림자(shadow) 렌더링이 비활성화 되어 있습니다.
 
+## Alignment
+pivot 속성을 설정하여 텍스트의 정렬 방식을 조정할 수 있습니다.
+
+#### Center
+pivot을 "Center", "North", "South" 로 설정하면, 텍스트가 중앙 정렬됩니다.
+#### Left
+pivot을 "West" 로 설정하면, 텍스트가 왼쪽 정렬됩니다.
+#### Right
+pivot을 "East" 로 설정하면, 텍스트가 오른쪽 정렬됩니다.
+
+![Text alignment](http://www.defold.com/static/images/label/align.png)
+
+## Runtime manipulation
+런타임시에 라벨 텍스트를 읽고 설정할 수 있을 뿐 아니라 아래와 같은 다양한 속성을 다룰 수도 있습니다.
+
+#### color
+``vector4`` 라벨의 색상
+#### outline
+``vector4`` 라벨의 외곽선 색상
+#### scale
+``number | vector3`` 라벨의 스케일, 규격화된 스케일이라면 ``number`` 타입, 각 xyz 축에 따라 개별적으로 설정한다면 ``vector3`` 타입
+#### shadow
+``vector4`` 라벨의 그림자 색상
+#### size
+``vector3`` 라벨의 크기
+
+```lua
+function init(self)
+    -- 현재 스크립트와 동일한 오브젝트에 있는 "my_label" 컴포넌트의 텍스트를 설정함
+    label.set_text("#my_label", "New text")
+end
+```
+
+```lua
+function init(self)
+    -- 현재 스크립트와 동일한 게임 오브젝트에 있는 "my_label" 컴포넌트의 색상을 grey로 설정함...
+    local grey = vmath.vector4(0.5, 0.5, 0.5, 1.0)
+    go.set("#my_label", "color", grey)
+
+    -- ...그리고 알파값에 0을 줘서 외곽선 삭제...
+    go.set("#my_label", "outline.w", 0)
+
+    -- ...그리고 x축으로 크기를 2배로 늘림...
+    local scale_x = go.get("#my_label", "scale.x")
+    go.set("#my_label", "scale.x", scale_x * 2)
+end
+```
