@@ -68,3 +68,12 @@ Defold 프로젝트에 **.fnt**와 **.png** 파일을 추가해 보세요. 이 �
 * bmGlyph, Sovapps의 유료 MacOS 툴
 
 ![BMFont](http://www.defold.com/static/images/font/fonts_bmfont.png)
+
+## Distance field fonts
+디스턴스 필드(distance field) 폰트를 만들기 위해서는, **output_format** 속성에 "TYPE_DISTANCE_FIELD"를 선택하면 됩니다. 그러면 폰트로부터 디스턴스 필드 맵(distance field map)을 생성합니다. 엔진이 폰트를 렌더링하게되면, 이 디스턴스 데이터를 해석하여 날카로운 폰트의 가장자리(sharp font edge)를 만들어주는 특수한 쉐이더를 필요로 합니다. 디스턴스 필드 폰트는 비트맵 폰트에 비해 많은 성능을 소모하지만 글자의 사이즈를 조절하는데 매우 유연합니다.
+
+![Distance field font](http://www.defold.com/static/images/font/fonts_distance_field.png)
+
+이 폰트를 만들 경우(혹은 화면에 렌더링 될 때 폰트가 알맞은 쉐이더를 사용하지 않을 경우)에는 **material** 속성값을 "builtins/fonts/font-df.material"(혹은 디스턴스 필드 데이터를 다룰 수 있는 다른 메터리얼)로 변경해야 합니다. 
+
+![Distance field font material](http://www.defold.com/static/images/font/fonts_distance_field_material.png)
