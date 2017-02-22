@@ -46,3 +46,52 @@ Defold는 모바일 장치에서 렌더링 하기 위해 OpenGL ES 2.0을 사용
 
 ![Vertex constants](http://www.defold.com/static/images/materials/materials_vertex_constants.png)
 
+### Shader programs
+메터리얼이 동작하기 위해서, 우리는 버텍스와 쉐이더 프로그램을 수정해야 합니다.
+
+*Vertex shader ("flat.vp")*
+```
+// view_proj 와 world 는 버텍스 상수로 설정되며
+// 우리는 버텍스 쉐이더 프로그램에서 이를 "uniform"으로 선언하여 엑세스함
+//
+uniform mediump mat4 view_proj;
+uniform mediump mat4 world;
+
+// position이 원래의 버텍스 포지션을 유지함
+attribute mediump vec4 position;
+
+// texcoord0 는 이 버텍스를 위해 텍스쳐 좌표를 가지고 있음
+attribute mediump vec2 texcoord0;
+
+// 버텍스 간의 텍스쳐 좌표를 보간하는 변수를 정의함
+// 프레그먼트 쉐이더(fragment shader)는 이 값을 읽게됨
+varying mediump vec2 var_texcoord0;
+
+void main()
+{
+	// view, projection, world 메트릭스를 하나로 곱함
+    mediump mat4 mvp = view_proj * world;
+
+    // var_texcoord0에 이 버텍스의 위치인 texcoord0를 설정함
+	var_texcoord0 = texcoord0;
+
+    // 버텍스 위치를 mvp matrix로 이동(translate)함
+	// vec4(position.xyz, 1.0) 는 이 위치의 w 컴포넌트가 항상 1.0임을 보장함
+    gl_Position = mvp * vec4(position.xyz, 1.0);
+}
+```
+
+*Fragment shader ("flat.fp")*
+```
+// 이 프레그먼트의 텍스쳐 좌표는 버텍스 사이에 다양하게 있음
+varying mediump vec2 var_texcoord0;
+
+// 컴포넌트의 텍스쳐 데이터는 sampler2D를 통해 액세스됨
+uniform sampler2D diffuse_texture;
+
+void main()
+{
+	// 이 프레그먼트 좌표에서 텍스쳐의 색상을 찾고 이를 프레그먼트 색상으로 설정함
+    gl_FragColor = texture2D(diffuse_texture, var_texcoord0);
+}
+```
