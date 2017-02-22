@@ -53,3 +53,18 @@ Defold에서 사용할 폰트를 만들려면, **File > New > Font File** 메뉴
 
 > ASCII의 출력 가능한 문자들: space ! " # $ % & ' ( ) * + , - . / 0 1 2 3 4 5 6 7 8 9 : ; < = > ? @ A B C D E F G H I J K L M N O P Q R S T U V W X Y Z [ \ ] ^ _ ` a b c d e f g h i j k l m n o p q r s t u v w x y z { | } ~
 
+## Bitmap BMFonts
+생성된 비트맵 이외에도 Defold는 미리 구워진(prebaked) 비트맵인 "BMFont" 포멧의 폰트를 지원합니다. 이 폰트는 모든 문자 모양이 있는 PNG 폰트 시트(PNG font sheet)로 구성됩니다. 또한 **.fnt** 파일에는 사이즈와 커닝(kerning) 정보 뿐만아니라 각 문자 모양을 시트에서 찾기 위한 정보가 포함되어 있습니다.
+
+이 폰트 타입은 TrueType 이나 OpenType 폰트 파일에서 생성된 비트맵 폰트에 비해 성능이 좋지는 않지만, 임의의 그래픽이나 컬러 효과, 그림자를 넣어 원하는 대로 꾸밀 수 있습니다.
+
+Defold 프로젝트에 **.fnt**와 **.png** 파일을 추가해 보세요. 이 두 파일은 같은 폴더에 있어야 합니다. 새 폰트 파일을 만들고 **font** 속성값으로 **.fnt** 파일을 지정하고 **output_format** 속성을 "TYPE_BITMAP"으로 설정하세요. Defold는 비트맵을 생성하지 않는 대신 당신이 추가한 PNG 파일을 사용합니다.
+
+> BMFont 를 만들기 위해서는 전용 툴을 사용해야 합니다. 여기 여러 옵션이 있습니다.
+* Bitmap Font Generator, AngelCode에 의해 제공되는 Windows 전용 툴
+* Shoebox, Windows와 MacOS를 위한 무료 Adobe Air 기반의 앱
+* Hiero, Java 기반의 오픈소스
+* Glyph Designer, 71 Squared의 유료 MacOS 툴
+* bmGlyph, Sovapps의 유료 MacOS 툴
+
+![BMFont](http://www.defold.com/static/images/font/fonts_bmfont.png)
