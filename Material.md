@@ -104,3 +104,35 @@ void main()
 이제 모델의 결과 렌더링을 볼 수 있습니다. 상상한 만큼의 흥미로운 메터리얼은 아니지만, 경험을 쌓기엔 좋은 출발점이 될 것입니다. 만약 당신이 쉐이더 프로그래밍을 처음 시작한다면, 렌더링 파이프라인이 동작하는 방법을 이해하기 위해 이 간단한 샘플에 시간을 들여야 합니다.
 
 ![Flat shaded model](http://www.defold.com/static/images/materials/materials_flat_model.png)
+
+## Shader constants
+유니폼(Uniforms)은 엔진에서 버텍스와 프레그먼트 쉐이더 프로그램으로 전달되는 값입니다. 이들은 쉐이더 프로그램에서 uniform 키워드로 선언되며 material 파일에서 vertex_constant 속성이나 fragment_constant 속성으로 정의되어야 합니다. 쉐이더 상수(shader constatns)는 각 렌더 패스(render pass)에서 일정하며 각 프레임당 한 번씩 발생합니다. 아래 타입을 사용할 수 있습니다.
+
+#### CONSTANT_TYPE_USER
+쉐이더 프로그램으로 보내려는 커스텀 데이터를 위해 사용되는 커스텀 상수(custom constant)입니다. 상수 정의(constant definition)에 있는 상수를 초기값으로 사용할 수 있지만 sprite.set_constant(),  sprite.reset_constant(), tilemap.set_constant(), tilemap.reset_constant(), particlefx.set_constant(), particlefx.reset_constant() 함수를 통해 변경할 수 있습니다.
+#### CONSTANT_TYPE_WORLD
+월드 메트릭스(world matrix)
+#### CONSTANT_TYPE_VIEW
+뷰 메트릭스(view matrix)
+#### CONSTANT_TYPE_PROJECTION
+프로젝션 메트릭스(projection matrix)
+#### CONSTANT_TYPE_VIEWPROJ
+뷰와 프로젝션 메트릭스를 곱한 메트릭스
+#### CONSTANT_TYPE_WORLDVIEW
+월드와 뷰와 프로젝션 메트릭스를 곱한 메트릭스
+
+## Constant buffers
+렌더링 파이프라인(rendering pipeline)이 그리기 작업을 할 때는 기본 시스템 상수 버퍼(default system constants buffer)에서 상수값들을 가져옵니다. 커스텀 상수 버퍼는 기본 상수값을 오버라이딩(override) 하는데 사용되며, 대신 렌더 스크립트(render script)에서 쉐이더 프로그램 변수를 프로그래밍 방식으로 설정할 수 있습니다. 그리고 나서 이들은 render.draw() 함수로 전달 됩니다.
+
+```lua
+self.constants = render.constant_buffer() 					[1]
+self.constants.tint = vmath.vector4(1, 0, 0, 1) 			[2]
+...
+render.draw(self.my_pred, self.constants) 					[3]
+```
+- [1] 새로운 상수 버퍼를 만듬
+- [2] "tint" 상수를 밝은 빨강색으로 설정
+- [3] 우리의 커스텀 상수를 사용하여 predicate 그리기
+
+버퍼의 상수 요소(element)는 Lua 테이블처럼 인덱스 될 수 있지만 pairs() 나 ipairs() 로 반복 할 수 는 없습니다.
+
