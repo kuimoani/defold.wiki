@@ -14,3 +14,33 @@
 라벨 컴포넌트는 런타임 중에 혹은 개발 중에 변경 가능한 특별한 속성들을 가지고 있습니다.
 
 ![New Label component](http://www.defold.com/static/images/label/label_component.png)
+
+#### Size
+텍스트 경계 상자(text bounding box)의 크기입니다. 아래 있는 **Line Break** 속성을 설정하면 이 값을 기준으로 텍스트가 줄바꿈 됩니다.
+#### Text
+이 속성에 입력된 텍스트가 화면에 표시됩니다.
+#### Color
+텍스트의 색상
+#### Alpha
+텍스트의 알파값
+#### Pivot
+텍스트의 피벗(pivot). 텍스트 정렬(text alignment)을 변경하려면 사용하세요. (아래 참고)
+#### Line Break
+이 속성을 설정하면 텍스트가 여러 줄로 나뉘어 질 수 있습니다. 컴포넌트의 넓이에 따라 텍스트가 랩(wrap) 될 것인지가 결정되며 텍스트를 줄바꿈 하기 위해선 공백문자(space)가 필요합니다.
+#### Leading
+행간(line spacing)의 스케일 숫자. 기본값은 1이며, 0 값으로 셋팅하면 행 사이의 공간도 없으므로 한 줄로 표시됩니다.
+#### Tracking
+자간(letter spacing)의 스케일 숫자. 기본값은 0
+#### Outline
+외곽선의 색상
+#### Outline Alpha
+0.0~1.0값 사이의 외곽선 알파채널 값
+#### Shadow
+그림자의 색상
+#### Shadow Alpha
+0.0~1.0값 사이의 그림자 알파채널 값
+#### Font
+라벨에 사용할 폰트 리소스
+
+> 기본 메터리얼은 성능상의 이유로 그림자(shadow) 렌더링이 비활성화 되어 있습니다.
+
