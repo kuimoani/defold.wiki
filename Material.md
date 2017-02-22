@@ -30,3 +30,19 @@ Defold는 모바일 장치에서 렌더링 하기 위해 OpenGL ES 2.0을 사용
 메터리얼의 아래 속성을 사용하여 서로 연관된 두 프로그램 파일을 지정합니다.
 
 ![Shader files](http://www.defold.com/static/images/materials/materials_shader_files.png)
+
+### Material tags
+당신의 렌더 스크립트(render script)가 새 메터리얼을 사용하는 컴포넌트를 렌더링 할 수 있으므로 당신은 메터리얼을 위한 태그(tag)를 설정해야 합니다. 태그는 엔진에서 render.predicate()에 의해 함께 렌더링해야 하는 컴포넌트들을 수집하기위해 사용되며 비트마스크(bitmask)로 표시됩니다. 이를 수행하는 방법을 알고 싶다면 [Rendering](Rendering)문서를 참고 바랍니다.
+
+> 프로젝트에서 사용할 수 있는 최대 태그의 수는 32개 입니다.
+
+![Material tags](http://www.defold.com/static/images/materials/materials_tags.png)
+
+### Constants
+버텍스 쉐이더는 각 버텍스가 클리핑 공간(clipping space)으로 바뀔 수 있도록 메트릭스를 필요로 하며 두 개의 버텍스 상수(vertex constants)를 설정하면 됩니다.
+
+1. 상수 한 개는 "world"로 이름을 짓고 type을 CONSTANT_TYPE_WORLD 로 설정합니다. 이를 통해 엔진은  "world"가 월드 메트릭스를 포함하고 있다는 것을 알 수 있습니다.
+2. 두번째는 "view_proj"로 이름을 짓고 type을 CONSTANT_VIEW_PROJECTION 으로 설정합니다. 이를 통해 엔진은 "view_proj"가 프로젝션 메트릭스(projection matrix)와 곱해진 뷰 메트릭스(view matrix)를 포함하고 있다는 것을 알 수 있습니다.
+
+![Vertex constants](http://www.defold.com/static/images/materials/materials_vertex_constants.png)
+
