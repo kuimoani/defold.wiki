@@ -169,3 +169,45 @@ wrap 모드는 U 및 V 축을 독립적으로 설정할 수 있습니다.
 #### WRAP_MODE_CLAMP_TO_EDGE
 1.0보다 큰 값의 텍스쳐 데이터는 1.0으로 설정되고 0.0보다 작은 값은 0.0으로 설정됨 (예를 들어 가장자리의 픽셀(edge pixel)은 가장자리로 반복됨)
 
+### Filter modes
+확대(filter_mag)와 축소(filter_min)를 개별적으로 필터링 하기 위한 설정을 할 수 있습니다. Nearest 필터링은 Linear interpolation(선형 보간)에 비해 계산을 적게 하지만 계단 현상(aliasing artifacts)이 나타날 수 있습니다. Linear interpolation 필터링은 결과물을 부드럽게 만들어 줍니다.
+
+#### FILTER_MODE_NEAREST
+픽셀 중심에 가장 가까운 좌표의 텍셀(texel)이 사용됩니다.
+#### FILTER_MODE_LINEAR
+픽셀의 중심에 가장 가까이에 있는 텍셀의 2x2 배열의 가중 선형 평균(weighted linear average)을 사용합니다.
+#### FILTER_MODE_NEAREST_MIPMAP_NEAREST
+개별 밉맵(mipmap) 내에서 가장 가까운 텍셀 값을 선택합니다.
+#### FILTER_MODE_NEAREST_MIPMAP_LINEAR
+가장 가까운 밉맵 두 개에서 가장 가까운 텍셀(nearest texel)을 선택하여 이 두 값 사이를 선형적으로 보간합니다.
+#### FILTER_MODE_LINEAR_MIPMAP_NEAREST
+개별 밉맵 내에서 선형적으로 보간합니다.
+#### FILTER_MODE_LINEAR_MIPMAP_LINEAR
+선형 보간을 사용하여 두 맵을 각각 계산하고 이 두 값 사이를 선형적으로 보간합니다.
+
+## Vertex shader attributes
+특성(attribute)은 개별 버텍스와 관련된 값입니다. 각기 다른 컴포넌트 타입은 각기 다른 특성 모음을 가지고 있습니다. 이 특성에 엑세스 하기 위해서는 쉐이더 프로그램에서 선언하기만 하면 됩니다. 
+
+```
+// 이 버텍스를 위한 포지션과 텍스쳐 좌표
+attribute mediump vec4 position;
+attribute mediump vec2 texcoord0;
+...
+```
+
+사용 가능한 특성은 아래와 같습니다.
+
+#### Sprite
+position, texcoord0
+#### Tilegrid
+position, texcoord0
+#### Spine model
+position, texcoord0
+#### GUI node
+position, textcoord0, color
+#### ParticleFX
+position, texcoord0, color
+#### Mesh
+position, texcoord0, normal
+#### Font
+position, texcoord0, face_color, outline_color, shadow_color
