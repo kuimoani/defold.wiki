@@ -136,3 +136,36 @@ render.draw(self.my_pred, self.constants) 					[3]
 
 버퍼의 상수 요소(element)는 Lua 테이블처럼 인덱스 될 수 있지만 pairs() 나 ipairs() 로 반복 할 수 는 없습니다.
 
+## Uniform texture samplers
+선언된 sampler 2D는 자동적으로 그래픽 컴포넌트에 참조된 텍스쳐에 바인딩 됩니다. 현재는 메터리얼 파일에 샘플러를 지정할 필요가 없지만, 원하는 경우 샘플러를 설정할 수 있습니다. 아래를 참고 바랍니다.
+
+![Component texture](http://www.defold.com/static/images/materials/materials_texture.png)
+
+```
+// 컴포넌트의 텍스쳐 데이터는 sampler2D를 통해 액세스됨
+uniform sampler2D diffuse_texture;
+...
+
+// 이 프레그먼트 좌표에서 텍스쳐 색을 탐색하고
+// 이 색으로 프레그먼트 색을 설정함
+gl_FragColor = texture2D(diffuse_texture, var_texcoord0);
+...
+```
+
+> 현재 Defold는 메터리얼 당 한 개의 텍스쳐만 지원합니다
+
+## Sampler settings
+당신은 선택적으로 메터리얼 파일에 특정 샘플러를 설정할 수 있습니다. 샘플러에서 쉐이더 프로그램에서 사용된 이름을 따라 이름을 정하고 wrap과 filter를 원하는 대로 설정하면 됩니다.
+
+![Sampler settings](http://www.defold.com/static/images/materials/materials_sampler_settings.png)
+
+### Wrap modes
+wrap 모드는 U 및 V 축을 독립적으로 설정할 수 있습니다.
+
+#### WRAP_MODE_REPEAT
+[0,1] 범위 밖의 텍스쳐 데이터가 반복됨
+#### WRAP_MODE_MIRRORED_REPEAT
+[0,1] 범위 밖의 텍스쳐 데이터가 반복되지만 모든 두번째의 반복은 미러링됨
+#### WRAP_MODE_CLAMP_TO_EDGE
+1.0보다 큰 값의 텍스쳐 데이터는 1.0으로 설정되고 0.0보다 작은 값은 0.0으로 설정됨 (예를 들어 가장자리의 픽셀(edge pixel)은 가장자리로 반복됨)
+
