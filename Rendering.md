@@ -29,7 +29,7 @@ render predicates(렌더 술어 or 조건자)는 오브젝트의 그리기 순�
 ![Render predicate](http://www.defold.com/static/images/rendering/rendering_predicate.png)
 
 ## The render script
-렌더 스크립트가 어떻게 동작하는지 더 이해하기 위해서 기본 내장된 스크립트를 조금 수정한 버전의 렌더 스크립트를 자세하게 살펴 보도록 하겠습니다. init() 이 시작되면 predicate, view, clear color를 설정하는데, 이 변수들은 실제 렌더링 중에 사용될 예정입니다.
+렌더 스크립트가 어떻게 동작하는지 더 이해하기 위해서 기본 내장된 스크립트를 조금 수정한 버전으로 자세히 살펴 보도록 하겠습니다. init() 이 시작되면 predicate, view, clear color를 설정하는데, 이 변수들은 실제 렌더링 중에 사용됩니다.
 
 #### init()
 ```lua
