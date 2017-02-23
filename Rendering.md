@@ -54,3 +54,12 @@ end
 
 > 커스텀한 프로젝트 셋팅을 어떻게 정의하고 사용할지에 대한 정보는 [Project settings](Project settings) 문서에서 찾을 수 있습니다.  게임 카메라가 동작하는 방법에 대해 알고 싶다면 [Camera](Camera) 문서를 참고하세요.
 
+#### update()
+update() 함수는 매 프레임 마다 호출됩니다. 이 함수는 OpenGL ES API(OpenGL Embedded Systems API)를 사용하여 실제 드로잉을 처리합니다. update() 함수에서 무슨일이 벌어지는지 이해하기 위해서는 OpenGL이 동작하는 방법을 이해해야만 합니다. OpenGL ES에는 훌륭한 리소스가 많이 있으며 https://www.khronos.org/opengles/ 공식 사이트가 이해를 위한 좋은 출발점이 될 수 있습니다.
+
+The following example contains one major addition to the built in script which is the setup necessary to properly draw 3D models. As you saw above, a self.model_pred predicate is constructed. Elsewhere a material corresponding to this predicate has been defined and been applied to a 3D model component. The code for update() requires some specific handling of that predicate:
+
+아래 샘플은 내장된 한개의 주요한 점을 포함하고 있는데 
+스크립트는 적당히 3D 모델을 그리는 필수 셋업입니다.
+위에서 봤듯이, self.model_pred predicate는 구성되었습니다.
+메터리얼 외에서 이 predicate는 선언되고 3D 모델 컴포넌트로 반영됩니다. update()의 코드는 이 predicate의 특정 핸들링 몇몇을 필요로 합니다.
