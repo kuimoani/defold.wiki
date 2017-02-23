@@ -57,9 +57,58 @@ end
 #### update()
 update() 함수는 매 프레임 마다 호출됩니다. 이 함수는 OpenGL ES API(OpenGL Embedded Systems API)를 사용하여 실제 드로잉을 처리합니다. update() 함수에서 무슨일이 벌어지는지 이해하기 위해서는 OpenGL이 동작하는 방법을 이해해야만 합니다. OpenGL ES에는 훌륭한 리소스가 많이 있으며 https://www.khronos.org/opengles/ 공식 사이트가 이해를 위한 좋은 출발점이 될 수 있습니다.
 
-The following example contains one major addition to the built in script which is the setup necessary to properly draw 3D models. As you saw above, a self.model_pred predicate is constructed. Elsewhere a material corresponding to this predicate has been defined and been applied to a 3D model component. The code for update() requires some specific handling of that predicate:
+다음 예제에는 3D 모델을 올바르게 그리는데 필요한 설정을 하는 내장 스크립트에 대한 주요사항이 포함되어 있습니다. 위에서 보았듯이, self.model_pred predicate가 구성되고 다른 곳에서 이 predicate에 해당하는 메터리얼이 정의되어 3D 모델 컴포넌트에 반영되었습니다. update() 코드는 이 predicate에 대한 특정한 처리를 필요로 합니다.
 
-아래 샘플은 내장된 한개의 주요한 점을 포함하고 있는데 
-스크립트는 적당히 3D 모델을 그리는 필수 셋업입니다.
-위에서 봤듯이, self.model_pred predicate는 구성되었습니다.
-메터리얼 외에서 이 predicate는 선언되고 3D 모델 컴포넌트로 반영됩니다. update()의 코드는 이 predicate의 특정 핸들링 몇몇을 필요로 합니다.
+```lua
+function update(self)
+    -- depth buffer를 수정할 수 있도록 depth mask를 설정함
+    render.set_depth_mask(true)
+
+    -- 명확한 컬러값으로 color buffer를 지우고 depth buffer를 1.0으로 설정함
+    -- 정상적인 depth 값은 0.0(near)에서 1.0(far) 사이이므로 버퍼에서 값들을 최대화(maximizing)하면 그려진 모든 픽셀이 1.0보다 가까워지기 때문에 올바르게 그려지게 되며 깊이 테스트(depth testing)가 수행됨
+    render.clear({[render.BUFFER_COLOR_BIT] = self.clear_color, [render.BUFFER_DEPTH_BIT] = 1, [render.BUFFER_STENCIL_BIT] = 0})
+
+    -- 뷰포트를 윈도우의 창 크기로 설정함
+    render.set_viewport(0, 0, render.get_window_width(), render.get_window_height())
+
+    -- 뷰를 저장한 뷰 값으로 설정함(카메라 오브젝트를 이용해 설정 가능)
+    render.set_view(self.view)
+
+    -- 2D 공간 렌더링하기
+    render.set_depth_mask(false)
+    render.disable_state(render.STATE_DEPTH_TEST)
+    render.disable_state(render.STATE_STENCIL_TEST)
+    render.enable_state(render.STATE_BLEND)
+    render.set_blend_func(render.BLEND_SRC_ALPHA, render.BLEND_ONE_MINUS_SRC_ALPHA)
+    render.disable_state(render.STATE_CULL_FACE)
+
+    -- 직교(orthographic) 상태로 투영(projection)방식을 설정하여 -200에서 200 Z-depth 사이까지만 렌더링함
+    render.set_projection(vmath.matrix4_orthographic(0, render.get_width(), 0, render.get_height(), -200, 200))
+
+    render.draw(self.tile_pred)
+    render.draw(self.particle_pred)
+
+    -- 3D 공간 렌더링하기, 하지만 여전히 직교(orthographic) 상태임
+    -- 페이스 컬링(Face culling)과 깊이 테스트(depth test)를 활성화 함
+    render.enable_state(render.STATE_CULL_FACE)
+    render.enable_state(render.STATE_DEPTH_TEST)
+    render.set_depth_mask(true)
+    render.draw(self.model_pred)
+    render.draw_debug3d()
+
+    -- 마지막으로 GUI 렌더링하기
+    render.set_view(vmath.matrix4())
+    render.set_projection(vmath.matrix4_orthographic(0, render.get_window_width(), 0, render.get_window_height(), -1, 1))
+
+    render.enable_state(render.STATE_STENCIL_TEST)
+    render.draw(self.gui_pred)
+    render.draw(self.text_pred)
+    render.disable_state(render.STATE_STENCIL_TEST)
+
+    render.set_depth_mask(false)
+    render.draw_debug2d()
+end
+```
+
+자, 이제 단순하고 직관적인 렌더 스크립트가 완성되었습니다. 이 렌더 스크립트는 매 프레임마다 동일한 방식으로 화면을 그리지만, 만약 렌더 상태(render states)를 도입하여 다른 곳에서 렌더링 파이프라인(render pipeline)을 제어하려고 한다면 어떻게 해야 할까요?
+
