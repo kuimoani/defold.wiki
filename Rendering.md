@@ -64,7 +64,7 @@ function update(self)
     -- depth buffer를 수정할 수 있도록 depth mask를 설정함
     render.set_depth_mask(true)
 
-    -- 명확한 컬러값으로 color buffer를 지우고 depth buffer를 1.0으로 설정함
+    -- 클리어 컬러값(clear color)으로 color buffer를 지우고 depth buffer를 1.0으로 설정함
     -- 정상적인 depth 값은 0.0(near)에서 1.0(far) 사이이므로 버퍼에서 값들을 최대화(maximizing)하면 그려진 모든 픽셀이 1.0보다 가까워지기 때문에 올바르게 그려지게 되며 깊이 테스트(depth testing)가 수행됨
     render.clear({[render.BUFFER_COLOR_BIT] = self.clear_color, [render.BUFFER_DEPTH_BIT] = 1, [render.BUFFER_STENCIL_BIT] = 0})
 
