@@ -47,3 +47,71 @@ Defold는 컬렉션에 모든 게임 오브젝트를 구성합니다. 이 매뉴
 컬렉션 프록시를 설정하기 위해서는, 게임 오브젝트에 컬렉션 프록시 컴포넌트를 추가하고 프록시의 이름을 정하고(id 지정) 어떤 컬렉션 파일이 이를 대신하여 작동할지 지정하면 됩니다.
 
 ![Editing](http://www.defold.com/static/images/collection_proxies/collection_proxy_editing.png)
+
+## Naming collections
+컬렉션 프록시와 커뮤니케이션을 시작하기 전에, 각 컬렉션들의 이름을 확인 해야 합니다. 에디터에서 생성한 각 컬렉션은 "default"라는 이름으로 자동 할당 됩니다. 프록시를 통해 컬렉션을 동적으로 로드하지 않는 한, 이 이름을 유지할 수 있습니다.
+
+![Naming](http://www.defold.com/static/images/collection_proxies/collection_proxy_name.png)
+
+하지만 컬렉션 프록시를 통해 두 개 이상의 최상위 레벨 컬렉션을 로드하는 경우, 각 컬렉션은 URL의 소켓 부분을 통해 주소가 지정되어야 하고, 이 소켓 이름은 반드시 유니크해야만 합니다.
+
+```lua
+msg.post("world1:manager#script", "remove_player")
+msg.post("world2:manager#script", "spawn_player")
+```
+
+그러므로 프록시를 통해 로드하려는 컬렉션은 유니크한 이름으로 수정하는것이 좋습니다. 만약 유니크한 이름을 지정하지 않으면 엔진은 이름 충돌 에러를 발생합니다.
+
+```
+ERROR:GAMEOBJECT: The collection 'default' could not be created since there is already a socket with the same name.
+WARNING:RESOURCE: Unable to create resource: build/default/worlds/world1.collectionc
+ERROR:GAMESYS: The collection /worlds/world1.collectionc could not be loaded.
+```
+
+## Loading
+프록시를 통해 컬렉션을 로드하려면 "load" 메세지를 게임 오브젝트의 프록시 컴포넌트에게 전송하면 됩니다.
+
+```lua
+-- "world1" 프록시에게 로딩 시작하라고 알려줌
+msg.post("loader#world1", "load")
+```
+
+프록시가 로딩을 끝내면 "proxy_loaded" 메세지를 되돌려 줍니다. 이 메세지를 받아서 컬렉션을 초기화(initialize) 하고 활성화(enable) 할 수 있습니다.
+
+```lua
+function on_message(self, message_id, message, sender)
+        if message_id == hash("proxy_loaded") then
+                -- 뉴 월드가 로드되었다. Init과 enable 하자
+                msg.post(sender, "init")
+                msg.post(sender, "enable")
+                ...
+```
+
+아니면 메세지의 출처를 체크해서 그에 맞는 처리를 하게 하는 것도 가능합니다. "proxy_loaded" 를 보낸 컬렉션 프록시는 sender URL의 프래그먼트 부분(fragment part)에 표시됩니다.
+
+```lua
+function on_message(self, message_id, message, sender)
+        if message_id == hash("proxy_loaded") and sender.fragment == hash("myproxy1") then
+                -- "myproxy1"가 로드되면 init 하고 enable 하자...
+                ...
+```
+
+"init" 메세지로 프록시를 통해 컬렉션을 초기화(Initializing) 하는 것은 컬렉션에 포함된 모든 오브젝트들을 재귀적으로(recursively) 초기화 합니다. "enable" 메세지로 프록시를 통해 컬렉션을 활성화(Enabling)하는 것도 컬렉션에 포함된 모든 오브젝트들을 재귀적으로 활성화 하게 됩니다.
+
+(오브젝트의 생명주기에 대해 자세히 보고 싶다면 [Application lifecycle](Application lifecycle) 참고)
+
+"enable"을 로드된 프록시에게 보내면 enable을 수행하기 전에 컬렉션을 자동으로 초기화(init) 합니다. 그러므로 초기화와 활성화 단계 별로 세분화 된 제어가 필요한게 아니라면 그냥 아래처럼 써도 됩니다.
+
+```lua
+-- 뉴 월드가 로드되었다. Init과 enable 하자
+msg.post(sender, "enable")
+```
+
+다시 플랫포머 예제로 돌아와서, "world1" 컬렉션에 트리거를 하나 넣고 "world2"를 로드할 위치에 배치 하도록 합니다.
+
+![Trigger](http://www.defold.com/static/images/collection_proxies/collection_proxy_trigger.png)
+
+
+
+
+
