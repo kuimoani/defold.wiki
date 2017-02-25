@@ -38,4 +38,74 @@
 
 그러므로 "load" 메세지를 보내기 전에, 누락된 리소스가 있는지 확인해야 하며, 누락된 리소스가 없다면 다운로드 후 저장하면 됩니다. 다음은 리소스가 아마존 S3에 "my-resources"라는 prefix와 "my-game-bucket" 라는 bucket으로 저장되어 있다고 가정한 예제 코드입니다.
 
+```lua
+function init(self)
+    self.resources_pending = 0                                 [1]
+    msg.post("#", "attempt_load_resources")
+end
+
+-- 이 함수는 컬렉션 프록시를 로드하는데 필요한 다운로드된 리소스를 저장하려 할 때마다 호출 됩니다.
+local function resource_store_response(self, hexdigest, status)
+    if status == true then
+        -- 리소스를 성공적으로 로드함
+        print("Resource data stored: " .. hexdigest)
+
+        -- 다음 리소스를 위해 하나 빼기...
+        self.resources_pending = self.resources_pending - 1
+
+        -- 전부 성공적으로 저장됨, 이제 프록시 컬렉션을 로드할 때가 됨
+        if self.resources_pending == 0 then
+            msg.post("#proxy", "load")            [8]
+        end
+    else
+        -- ERROR! 데이터 저장 실패!
+        print("Failed to store resource data: " .. hexdigest)
+    end
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == hash("attempt_load_resources") then
+        local missing_resources = collectionproxy.missing_resources("#proxy")            [2]
+
+        -- 아직 시도하지 않은 누락된 리소스를 위해 다운로드 요청을 개시함
+        for _,resource_hash in ipairs(missing_resources) do
+            msg.post("#", "attempt_download", { resource_hash = resource_hash})
+        end
+
+        self.resources_pending = #missing_resources            [3]
+
+        -- 만약 에디터상에서 실행하는거면 모든 리소스가 이미 로드된거로 됨
+        if self.resources_pending == 0 then
+            msg.post("#proxy", "load")
+        end
+    elseif message_id == hash("attempt_download") then
+        local manifest = resource.get_current_manifest()            [4]
+        local base_url = "https://my-game-bucket.s3.amazonaws.com/my-resources/"            [5]
+        http.request(base_url .. message.resource_hash, "GET", function(self, id, response)
+                if response.status == 200 or response.status == 304 then            [6]
+                    -- ok로 응답(response) 받음
+                    print("storing " .. message.resource_hash)
+                    resource.store_resource(manifest, response.response, message.resource_hash, resource_store_response)            [7]
+                else
+                    -- ERROR! 리소스 다운로드 실패!
+                    print("Failed to download resource: " .. message.resource_hash)
+                end
+            end)
+    elseif message_id == hash("proxy_loaded") then
+        msg.post(sender, "init")
+        msg.post(sender, "enable")
+    end
+end
+```
+
+* **[1]** 프록시 컬렉션을 로드하기 전에 얼마나 많은 리소스를 다운로드 하고 저장해야 하는지 알려주는 간단한 카운터. 이 코드는 에러를 전혀 처리하지 않고 있으므로 실제 제품용 코드에서는 다운로드와 저장 작업시 더 많은 처리가 필요함.
+* **[2]** 다운로드와 저장이 필요한 모든 리소스들을 획득함
+* **[3]** 누락된 리소스들의 수를 저장해서 카운트 다운 함
+* **[4]** 번들의 모든 리소스들을 나열하고 사용가능 여부를 확인한 이후의 현재 메니페스트가 필요함
+* **[5]** 리소스를 아마존 S3 에 저장함. 만약 Zip 파일로 저장한다면, 파일을 어딘가에 호스팅하고 http.request()로 다운로드 할 때 파일의 위치를 참조해야 함
+* **[6].** 파일이 크래쉬 나면 아마존이 304 status를 리턴함
+* **[7].** 데이터를 들고 있으므로 저장을 시도함
+* **[8].** 스토리지에 성공적으로 저장했으면 리소스 카운터가 0이 됨. 이제 컬렉션 프록시에 "load" 메세지를 보내도 안전함. 특정 지점에서 다운로드나 저장이 실패한 경우엔 리소스 카운터가 0이 될 수 없음
+
+위의 로딩 코드를 사용해서 어플리케이션을 테스트 할 수 있습니다. 하지만 에디터상에서 실행하면 아무것도 다운로드 하지 않습니다. 왜냐하면 라이브 업데이트는 번들(bundle)의 기능이기 때문입니다. 에디터 환경에서 실행하면 어떤 리소스도 제외(exclude)되지 않습니다. 이 동작이 잘 돌아가는지 확인하려면, 번들로 만들어서 실행해야 합니다.
 
