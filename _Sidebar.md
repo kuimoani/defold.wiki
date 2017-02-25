@@ -29,6 +29,7 @@ Manuals
 * [Factory](Factory)
 * [Collection factory](Collection factory)
 * [Collection proxy](Collection proxy)
+* [Live update](Live update)
 * [Camera](Camera)
 
 ### GUI
