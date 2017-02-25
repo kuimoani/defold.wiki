@@ -199,6 +199,52 @@ function on_message(self, message_id, message, sender)
 ![Loading 2](http://www.defold.com/static/images/collection_proxies/collection_proxy_loading_2.png)
 
 
+## Unloading
+이제 우리는 월드 전환 로직을 조금 정리하기만 하면 됩니다. 설명을 위해서 우리가 남겨둔 컬렉션을 간단하게 언로드 해보겠습니다. 하지만 우선, 언로드가 어떻게 동작하는지 부터 살펴봅시다.
+
+언로딩은 로딩때와는 반대 순서로 처리합니다.
+
+```lua
+msg.post("loader#world1", "disable")
+msg.post("loader#world1", "final")
+msg.post("loader#world1", "unload")
+```
+
+"disable" 메세지로 프록시를 통해 컬렉션을 비활성화(Disabling) 하는 것은 컬렉션에 포함된 모든 오브젝트들을 재귀적으로(recursively) 비활성화 합니다. "final" 메세지로 프록시를 통해 컬렉션을 마무리(Finalizing)하는 것도 컬렉션에 포함된 모든 오브젝트들을 재귀적으로 마무리 하게 됩니다. 그리고 "unload" 메세지는 컬렉션을 메모리에서 삭제합니다.
+
+프록시가 컬렉션을 언로드하면 "proxy_unloaded" 메세지를 보내줍니다.
+
+```lua
+if message_id == hash("unload_level") then
+    local proxy = msg.url("#proxy")
+    msg.post(proxy, "disable")
+    msg.post(proxy, "final")
+    msg.post(proxy, "unload")
+elseif message_id == hash("proxy_unloaded") then
+    -- Ok, 레벨이 언로드 되었구만
+    ...
+```
+
+세세한 컨트롤이 필요한게 아니라면, 컬렉션을 disable, final 하지 않고 그냥 "unload" 메세지를 보내도 됩니다. 프록시가 unload 되기 전에 컬렉션을 자동적으로 disable하고 finalize 합니다.
+
+이제 다시 우리의 플랫포머 예제로 돌아와서, 우리가 해야 할 남은 일은 올바른 프록시로 이 메세지들을 보내는 것 뿐입니다. 우리는 데이터 요청을 위한 "request_player" 메세지를 새 플레이어 오브젝트에게 보낸 이후에 언로드 작업을 수행합니다.
+
+```lua
+...
+msg.post(currentsocket .. ":" .. "/player#script", "request_player")
+
+-- 이제 남겨진 월드를 버릴 때가 되었음
+-- 화면에 다 보이는데서 삭제해버리는게 이상하게 보이지만, 작동 원리 이해를 위해 걍 삭제함
+msg.post(self.selfurl, "disable")
+msg.post(self.selfurl, "final")
+msg.post(self.selfurl, "unload")
+```
+
+이제 왼쪽의 컬렉션은 플레이어를 뒤로 하고 언로드 되게 됩니다.
+
+![Unloading](http://www.defold.com/static/images/collection_proxies/collection_proxy_unloading.png)
+
+실제 게임에서라면 화면에 보이는 상태에서는 컬렉션을 언로드하지 않는게 좋습니다. 만약 플레이어의 전환(switching)을 더욱 부드럽게 만들고 싶다면, 플레이어 컨트롤에 따른 가속도(momentum)와 플레이어의 애니메이션 상태(animation state)를 상속 받아 처리하거나 전환 지점을 특정 효과 같은거로 가려 버리는 것도 좋은 방법입니다. 이 심플한 예제는 단지 이전 플레이어의 포지션만 상속할 뿐이라 각도(angular)와 선형 속도(linear velocity)가 0으로 설정됩니다.
 
 
 
