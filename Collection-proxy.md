@@ -309,4 +309,4 @@ update() 는 여전히 초당 60번 호출 되지만 "dt"값은 바뀌게 됩니
 
 자세한 내용은 [set_time_step](http://www.defold.com/ref/collectionproxy/#set_time_step) 를 참고 바랍니다.
 
-(일부 그래픽 애셋은 Kenney에 의해 제작되었습니다 : http://kenney.nl/assets)
+(일부 그래픽 에셋은 Kenney에 의해 제작되었습니다 : http://kenney.nl/assets)
