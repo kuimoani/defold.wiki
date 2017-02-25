@@ -112,6 +112,93 @@ msg.post(sender, "enable")
 ![Trigger](http://www.defold.com/static/images/collection_proxies/collection_proxy_trigger.png)
 
 
+우리는 "worldswitch"라는 게임 오브젝트에 전환 로직(switching logic)이 포함된 트리거를 만들고, 오브젝트를 재사용 할 수 있게 해 주는 두 프로퍼티를 묶습니다. 이 프로퍼티는 해쉬 형식이므로 프록시들이 커뮤니케이션 할 수 있도록 URL을 구성해야 합니다. 우리는 "loader" 게임 오브젝트가 추가된 "worlds" 컬렉션에 이 메세지들를 보낼 계획입니다.
+
+```lua
+go.property("selfworld", hash(""))
+go.property("otherworld", hash(""))
+
+function init(self)
+        -- 프록시들을 위한 url 구성하기... 나중에 사용할 예정임
+        self.selfurl = msg.url()
+        self.selfurl.socket = "worlds"
+        self.selfurl.path = hash("/loader")
+        self.selfurl.fragment = self.selfworld
+        self.otherurl = msg.url()
+        self.otherurl.socket = "worlds"
+        self.otherurl.path = hash("/loader")
+        self.otherurl.fragment = self.otherworld
+end
+```
+
+여기서는 "world2" 컬렉션을 셋팅합니다.
+
+![Trigger world 2](http://www.defold.com/static/images/collection_proxies/collection_proxy_trigger_2.png)
+
+"exit" 표지판을 두 컬렉션에서 완전히 동일한 좌표에 배치해서 하나의 타일로 겹쳐 보이게 합니다.
+또한 "world1" 뿐만 아니라 "world2" 에도 "player" 오브젝트가 필요 합니다. 각 컬렉션은 각자 자체의 물리 세계(physics world)를 가지고 있기 때문에 플레이어 또한 별도로 있어야 하며 월드 사이를 넘어 갈 때  입력 제어(input control)와 포지션을 한 쪽 플레이어에서 다른 쪽 플레이어로 넘길 것입니다.
+
+그러므로 플레이어가 "world1"의 트리거와 충돌하면, 우리는 "world2" 로딩을 시작하면 됩니다.
+
+```lua
+function on_message(self, message_id, message, sender)
+        if message_id == hash("trigger_response") and message.enter then
+                -- 플레이어가 월드 전환 트리거와 충돌함
+                -- 예전에 구성해 놓은 url을 통해 참조된 다음 월드 불러오기
+                msg.post(self.url, "load")
+                ...
+```
+
+다음으로는, 로드 작업이 완료되면 컬렉션을 활성화 합니다.
+
+```lua
+        elseif message_id == hash("proxy_loaded") then
+                -- 새 월드가 로드 되었으니 Enable 하자
+                msg.post(sender, "enable")
+```
+
+이제는 플레이어 오브젝트를 전환 시킬 때입니다. 우리는 현재 플레이어에게 현재 포지션 등등의 필요한 데이터를 요구하는 메세지를 전송해서 플레이어 전환 작업을 시작합니다.
+
+```lua
+                -- 플레이어의 위치를 다른 월드의 플레이어에게 전송해야함
+                local currentsocket = ""
+                -- 해쉬된 프로퍼티는 문자열로 만들 수 없으므로 이렇게 해야함
+                if self.selfworld == hash("world1") then
+                        currentsocket = "world1"
+                elseif self.selfworld == hash("world2") then
+                        currentsocket = "world2"
+                end
+                msg.post(currentsocket .. ":" .. "/player#script", "request_player")
+```
+
+여기서는 "player_response" 메세지를 받아서 새로 로드된 컬렉션의 플레이어에게 데이터를 보내 줍니다.
+
+```lua
+        elseif message_id == hash("player_response") then
+                -- 플레어어 포지션 값을 돌려 받아서..
+                -- 다른 월드의 플레이어에게 반영해야 함
+                local othersocket = ""
+                if self.otherworld == hash("world1") then
+                        othersocket = "world1"
+                elseif self.otherworld == hash("world2") then
+                        othersocket = "world2"
+                end
+                -- 받은 메세지를 걍 넘김
+                msg.post(othersocket .. ":" .. "/player#script", "inherit_player", message)
+        end
+```
+
+"inherit_player" 메세지는 전송한 포지션을 상속하므로 새 플레이어는 이전 플레이어와 동일한 위치로 재배치 됩니다. (여기서, 서로 다른 컬렉션에 있고 물리 세계도 구분되므로 새 플레이어는 트리거 충돌이 감지되지 않습니다.)
+
+이제 게임을 실행하면 "world1"에서 "world2"로 이동할 수 있지만 "world1"의 플레이어 오브젝트가 아직도 존재하고 있고 "world2"의 월드로 넘어가면 뚝 떨어지게 됩니다.
+
+![Loading 1](http://www.defold.com/static/images/collection_proxies/collection_proxy_loading_1.png)
+
+그러나 이제 우리는 "world2"의 플레이어를 제어할 수 있고 새 레벨로 캐릭터를 굴릴 수 있습니다.
+
+![Loading 2](http://www.defold.com/static/images/collection_proxies/collection_proxy_loading_2.png)
+
+
 
 
 
