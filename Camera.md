@@ -67,3 +67,42 @@ end
 ```
 
 만약 렌더 스크립트의 카메라 view와 projection를 둘 다 사용하면, 게임 컨텐츠가 완전히 2D 임에도 불구하고 3D perspective를 사용하여 게임월드의 카메라 view를 얻게 됩니다. 이것은 때때로 유용 하기도 합니다. 예를 들어, 카메라를 뒤로 움직여서 레벨의 전체 모습을 더 드러나게 할 수도 있습니다. 아래는 현재 카메라의 이동 속도를 측정하고 이 속도에 맞춰 카메라를 앞뒤로 땡기는 간단한 스크립트입니다.
+
+```lua
+-- camera.script
+--
+function init(self)
+	msg.post("#camera", "acquire_camera_focus")
+
+    -- 현재 위치를 저장하고 "look at" 메세지로 받을 위치값을 받을 변수 셋팅
+	self.pos = go.get_world_position()
+	self.look_at = self.pos
+    -- 측정 속도 저장하기
+	self.speed = 0
+end
+
+function update(self, dt)
+	-- 현재 위치와 목적지 위치를 보간한 값을 기준으로 새 위치를 계산함
+	self.pos = vmath.lerp(0.03, self.pos, self.look_at)
+
+	-- 2D 평면(2D plane)에서 속도 측정하기 (Z 는 0)
+	local v1 = go.get_world_position()
+	v1.z = 0
+	local v2 = self.pos
+	v2.z = 0
+	local speed = vmath.length(v2 - v1)
+
+	-- 플레이어의 이동 속도에 따라서 카메라를 뒤로 땡기든가 앞으로 밀든가 하기
+	self.pos.z = 500 + speed * speed * 10
+	go.set_position(self.pos)
+end
+
+function on_message(self, message_id, message, sender)
+    -- 이 카메라는 어느 위치로 이동하든 "look_at" 메세지에 반응함
+	if message_id == hash("look_at") then
+		self.look_at = message.position
+	end
+end
+```
+
+![Camera speed distance](http://www.defold.com/static/images/cameras/cameras_speed_distance.png)
