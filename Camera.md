@@ -11,7 +11,7 @@ OpenGL의 카메라는 viewer, eye, position, near or far clipping plane 를 사
 
 ![Camera planes](http://www.defold.com/static/images/cameras/cameras_planes.png)
 
-보통 3D카메라는 viewing volume, frustum, cut off pyramid 과 같은 모양(shape)을 가지고 있습니다. 이들의 효과로는 카메라로부터 멀리 있는 오브젝트를 작게 렌더링 해서, 시각(perspective)적으로 현실감 있게 보이게 합니다. field of view가 넓을 수록, 카메라로 더 넓은 풍경을 볼 수 있고, 가깝고 먼 오브젝트들을 더욱 드라마틱하게 보여줍니다.
+보통 3D카메라는 viewing volume, frustum, cut off pyramid 과 같은 모양(shape)을 가지고 있습니다. 이들의 효과로는 카메라로부터 멀리 있는 오브젝트를 작게 렌더링 해서, 시각(perspective)적으로 현실감 있게 보이게 합니다. 시야각(field of view)이 넓을 수록, 카메라로 더 넓은 풍경을 볼 수 있고, 가깝고 먼 오브젝트들을 더욱 드라마틱하게 보여줍니다.
 
 ![Camera field of view](http://www.defold.com/static/images/cameras/cameras_fov.png)
 
@@ -27,18 +27,18 @@ OpenGL의 카메라는 viewer, eye, position, near or far clipping plane 를 사
 > 현재 기본 FOV 값은 오해의 소지가 있습니다. 각도(degrees)가 아니라 라디안(radians)으로 표시됩니다.  45 degree FOV를 하려면, 0.785 (PI / 4) 값으로 변경해야 합니다.
 
 #### aspect_ratio
-aspect_ratio는 frustum의 넓이와 높이 사이의 비율(ratio)입니다. 1.0은 이차 뷰(quadratic view)로 가정한다는걸 의미하며, 1.33은 1024x768 같은 4:3 비율 화면에서 잘 나오고. 1.78은 16:9 비율에서 잘 나옵니다.
+종횡비(aspect_ratio)는 frustum의 넓이와 높이 사이의 비율(ratio)입니다. 1.0은 이차 뷰(quadratic view)로 가정한다는걸 의미하며, 1.33은 1024x768 같은 4:3 비율 화면에서 잘 나오고. 1.78은 16:9 비율에서 잘 나옵니다.
 #### fov
-라디안(radians)으로 표현되는 카메라의 field of view
+라디안(radians)으로 표현되는 카메라의 시야각(field of view)
 #### near_z
 near clipping plane의 Z-value
 #### far_z
 far clipping plane의 Z-value
 #### auto_aspect_ratio
-이 값을 1로 설정하면, 카메라는 게임 화면 설정을 기반으로해서 자동으로 aspect ratio를 셋팅합니다.
+이 값을 1로 설정하면, 카메라는 게임 화면 설정을 기반으로해서 자동으로 종횡비(aspect ratio)를 셋팅합니다.
 
 ## Camera focus
-카메라를 활성화하고 view와 projection matrix를 보내려면, 카메라 컴포넌트에게 acquire_camera_focus 메세지를 보내야 합니다.
+카메라를 활성화하고 view와 projection의 matrix를 보내려면, 카메라 컴포넌트에게 acquire_camera_focus 메세지를 보내야 합니다.
 
 ```lua
 msg.post("#camera", "acquire_camera_focus")
