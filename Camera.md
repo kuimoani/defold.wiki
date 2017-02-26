@@ -106,3 +106,44 @@ end
 ```
 
 ![Camera speed distance](http://www.defold.com/static/images/cameras/cameras_speed_distance.png)
+
+물론, 우리는 카메라를 움직이는데 제약을 두고 있지 않습니다. 또한 X,Y,Z axis 축을 기반으로 회전할 수도 있습니다.
+
+```lua
+-- 0.314 라디안(radians)은 대략 18도(degrees)임...
+go.set_rotation(vmath.quat_rotation_z(0.314) * vmath.quat_rotation_y(0.314))
+```
+
+![Rotated camera](http://www.defold.com/static/images/cameras/cameras_camera_rotated.png)
+
+## Orthographic projection
+많은 2D 게임에서, 앞 뒤로 움직이는 카메라를 사용하는 게임이 픽셀 퍼펙트(pixel perfect)로 렌더링 하려는 컨텐츠가 있다면 문제가 될 수 있습니다. 카메라를 완벽한 Z 거리(perfect Z distance)에 배치해서 원하는 시야(view)를 얻는 대신, 직교 투영(orthographic projection)으로 카메라를 설정하여 대신하는 것이 좋습니다. 즉, 카메라의 시야(view)가 더 이상 절두체(frustum)에 의해 좌우되지 않고, 더욱 간단한 상자(box)에 의해 좌우된다는 것을 의미합니다.
+
+![Orthographic projection](http://www.defold.com/static/images/cameras/cameras_orthographic.png)
+
+직교 투영(Orthographic projection)은 거리에 따라 오브젝트의 크기를 변경하지 않으므로 비현실적으로 보이게 됩니다. 만약 한 사람이 카메라 10000 미터 멀리 서 있어도 카메라 바로 앞에 서 있는 사람과 동일한 크기로 렌더링 됩니다. 하지만, 이러한 그래픽 투영 방법은 때로 유용하며 2D 게임에서 자주 사용됩니다. 직교 투영(orthographic projection)을 사용하려면 렌더 스크립트를 수정해야 합니다.
+
+```lua
+-- example.render_script
+--
+function update(self)
+    ...
+    render.set_view(self.view)
+    -- 게임창의 넓이와 높이를 기반으로 직교 투영(orthographic projection) 설정하기
+	local w = render.get_width()
+	local h = render.get_height()
+	render.set_projection(vmath.matrix4_orthographic(- w / 2, w / 2, -h / 2, h / 2, -1000, 1000))
+    ...
+end
+
+function on_message(self, message_id, message)
+    if message_id == hash("set_view_projection") then
+    	-- 카메라 view와 projection이 여기 도착함. 우린 view만 있으면 됨
+        self.view = message.view
+    end
+end
+```
+
+위의 예제는 화면을 카메라 위치의 중심에 맞추는 것을 제외하고는 기본 렌더 스크립트가 하는 것과 거의 같습니다.
+
+(몇몇 그래픽 에셋은 Kenney: http://kenney.nl/assets 에 의해 제작되었습니다.)
