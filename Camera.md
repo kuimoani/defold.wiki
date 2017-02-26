@@ -36,3 +36,34 @@ near clipping plane의 Z-value
 far clipping plane의 Z-value
 #### auto_aspect_ratio
 이 값을 1로 설정하면, 카메라는 게임 화면 설정을 기반으로해서 자동으로 aspect ratio를 셋팅합니다.
+
+## Camera focus
+카메라를 활성화하고 view와 projection matrix를 보내려면, 카메라 컴포넌트에게 acquire_camera_focus 메세지를 보내야 합니다.
+
+```lua
+msg.post("#camera", "acquire_camera_focus")
+```
+
+카메라 컴포넌트가 카메라 포커스를 획득하면, 렌더 스크립트 같은 곳의 매 프레임 마다 set_view_projection 메세지를 @render 소켓으로 보냅니다.
+
+```lua
+-- example.render_script
+--
+function update(self)
+    ...
+    render.set_view(self.view)
+
+    render.set_projection(self.projection)
+    ...
+end
+
+function on_message(self, message_id, message)
+    if message_id == hash("set_view_projection") then
+    	-- 카메라의 view와 projection이 여기 도착함. 저장해 두자.
+        self.view = message.view
+        self.projection = message.projection
+    end
+end
+```
+
+만약 렌더 스크립트의 카메라 view와 projection를 둘 다 사용하면, 게임 컨텐츠가 완전히 2D 임에도 불구하고 3D perspective를 사용하여 게임월드의 카메라 view를 얻게 됩니다. 이것은 때때로 유용 하기도 합니다. 예를 들어, 카메라를 뒤로 움직여서 레벨의 전체 모습을 더 드러나게 할 수도 있습니다. 아래는 현재 카메라의 이동 속도를 측정하고 이 속도에 맞춰 카메라를 앞뒤로 땡기는 간단한 스크립트입니다.
