@@ -268,3 +268,61 @@ Xanchor와 Yanchor 프로퍼티를 셋팅하면 바운딩 박스의 가장 자�
 
 노드의 pivot을 변경하면 노드는 새 pivot에 주어진 위치로 이동하게 됩니다. Text 노드는 "Center"일 경우 중앙 정렬되며 "West"일 경우 왼쪽 정렬, "East"일 경우 오른쪽으로 정렬됩니다.
 
+## GUI scripts
+GUI노드에는 로직 자체는 없지만 GUI 컴포넌트에 연결된 GUI 스크립트에서 노드를 직접 제어할 수 있습니다. 이 작업은 노드의 id를 사용해 참조하고 이 참조는 일반적으로 변수에 저장되어 노드를 다루는데 사용됩니다.
+
+```lua
+-- "magic" text 노드를 참조함
+local magicnode = gui.get_node("magic")
+-- 노드를 오렌지색으로 바꿈
+local orange = vmath.vector4(1.0, 0.3, 0.0, 1.0)
+gui.set_color(magicnode, orange)
+```
+
+gui.get_node() 함수를 사용해서 노드의 참조를 획득하고 GUI 모듈의 위치, 크기, 모양, 그리기 순서, 부모 관계 변경 등의 다양한 함수를 다룰 수 있습니다. 모든 노드의 프로퍼티들은 스크립트를 통해 접근 가능합니다.
+
+### Node id:s
+각 노드는 유니크한 id를 가지고 있습니다. box 노드를 생성하면 기본 id로 "box"가 설정되며, text 노드는 "text"를 기본 id로 설정되지만 유니크한 이름과 더 명확한 설명을 위해 노드의 id를 변경하는 것이 좋습니다. 만약 Defold의 GUI 에디터에서 중복 id를 감지하면 에러가 발생합니다.
+
+### Dynamically created nodes
+런타임시 스크립트에서 새 노드를 생성하려면 두 가지 방법이 있습니다.
+
+```lua
+-- 300x300 위치에 150x200 사이즈로 흰색 box 노드 생성하기
+local new_position = vmath.vector3(300, 300, 0)
+local new_size = vmath.vector3(150, 200, 0)
+local new_boxnode = gui.new_box_node(new_position, new_size)
+-- 동일한 위치에 text 노드 추가하기
+local new_textnode = gui.new_text_node(new_position, "Hello!")
+```
+
+생성된 노드를 참조하는 변수를 사용하여 노드를 자유롭게 다룰 수 있습니다.
+
+```lua
+-- text노드를 10도 회전하기(z축 기준)
+gui.set_rotation(new_textnode, vmath.vector3(0, 0, 10))
+```
+
+이 코드를 GUI 스크립트의 init() 함수에 넣어 실행하면 아래와 같이 됩니다.
+
+![Script create node](http://www.defold.com/static/images/gui/gui_script_create_nodes.png)
+
+또 다른 방법으로는 이미 존재하는 노드를 복제하여 새 노드를 생성할 수도 있습니다.
+
+```lua
+-- magic text 노드 복제하기
+local magicnode = gui.get_node("magic")
+local magic2 = gui.clone(magicnode)
+-- 새 노드를 원본 위치의 오른쪽 상단으로 옮기기
+gui.set_position(magic2, vmath.vector3(300, 300, 0))
+```
+
+### Dynamic node IDs
+동적으로 노드를 생성하면 id가 할당되지 않습니다. 이것은 의도적으로 설계되었습니다. gui.new_box_node(), gui.new_text_node(), gui.new_pie_node(), gui.clone() 함수가 반환하는 레퍼런스는 노드에 액세스 하기위한 유일한 값이므로 참조를 추적하기 위해서는 이 값을 꼭 유지해야 합니다.
+
+```lua
+-- text 노드 추가
+local new_textnode = gui.new_text_node(vmath.vector3(100, 100, 0), "Hello!")
+-- "new_textnode"는 노드의 레퍼런스를 포함하고 있음
+-- 이 노드는 id가 없지만 이미 레퍼런스를 가지고 있으므로 gui.get_node()로 호출할 필요가 없음
+```
