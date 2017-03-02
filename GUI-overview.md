@@ -355,3 +355,40 @@ end
 ```
 
 이제 fadeup() 이나 fadedown() 을 호출하여 노드의 알파값을 애니메이션 처리할 수 있습니다. "complete_function" 프로퍼티를 사용하면 애니메이션을 완료될 때 호출되게 해서 페이드 업과 페이드 다운을 끊임없이 지속되게 할 수 있습니다.
+
+## Render script
+기본 렌더 스크립트는 게임 컨텐츠의 모든 렌더링을 다루는 루아 스크립트로 되어 있으며(자세한 내용은 [Rendering](Rendering) 문서 참고), 게임의 상위에서 GUI 노드들을 렌더링 하도록 별도 방법으로 설정됩니다.
+
+```lua
+...
+render.set_view(vmath.matrix4())
+render.set_projection(vmath.matrix4_orthographic(0,
+render.get_window_width(), 0,
+render.get_window_height(), -1, 1))
+render.draw(self.gui_pred)
+render.draw(self.text_pred)
+...
+```
+
+이 뷰는 [일반 단위 행렬(normal identity matrix)](https://ko.wikipedia.org/wiki/단위행렬)이며 직교(orthographic)로 투영(projection)됩니다. "builtins/render" 폴더에서 "default.render_script" 와 "default.render" 파일을 복사하고 project settings([Project settings](Project settings) 참고)에서 "bootstrap" 섹션의 렌더러를 수정하여 렌더 스크립트를 커스터마이징 할 수 있습니다.
+
+예를 들어, 모든 GUI 컴포넌트를 3D "camera" 뷰와 원근 투영(perspective projection)을 사용하여 렌더링 할 수 있습니다.
+
+```lua
+-- 뷰를 3D 포지션 카메라로 설정하기
+local w = render.get_window_width() * 0.5
+local h = render.get_window_height() * 0.5
+local view = vmath.matrix4_look_at(vmath.vector3(w-25, h-10, 70),
+vmath.vector3(w, h, -250),
+vmath.vector3(0, 1.0, 0))
+render.set_view(view)
+-- 원근 투영시키기(Perspective projection)
+render.set_projection(vmath.matrix4_perspective(2.5, 4/3, 0.1, 1000))
+
+render.draw(self.gui_pred)
+render.draw(self.text_pred)
+```
+
+이것은 렌더링되는 모든 GUI 컴포넌트들에게 영향을 줍니다. 위에서 만든 레벨 메뉴에 수정된 렌더 스크립트를 적용하면 아래 처럼 나타납니다.
+
+![Render script](http://www.defold.com/static/images/gui/gui_renderscript.png)
