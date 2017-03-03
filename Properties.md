@@ -83,3 +83,38 @@ local color = gui.get_color(node)
 | **animation** | 현재 애니메이션 | ``hash`` | ``get`` |
 | **cursor** | 애니메이션 재생 커서의 현재 위치(0~1 사이) | ``number`` | ``get+set`` |
 | **playback_rate** | 애니메이션 재생 속도. 기본 애니메이션 속도의 배수(multiplier) | ``number`` | ``get+set`` |
+
+## GUI node properties
+GUI 노드 또한 프로퍼티를 가지고 있지만, 특별한 getter, setter 함수로 읽고 쓸 수 있습니다. 각 프로퍼티는 get-과 set- 함수 형태로 존재하며 애니메이션을 만들 때 프로퍼티에 대한 참조로 사용할 수 있도록 미리 정의된 상수가 제공됩니다. 별도 프로퍼티를 참조하려면 프로퍼티의 문자열 이름이나 문자열 이름의 해쉬값을 사용해야 합니다.
+
+* "position" (또는 gui.PROP_POSITION)
+* "rotation" (또는 gui.PROP_ROTATION)
+* "scale" (또는 gui.PROP_SCALE)
+* "color" (또는 gui.PROP_COLOR)
+* "outline" (또는 gui.PROP_OUTLINE)
+* "shadow" (또는 gui.PROP_SHADOW)
+* "size" (또는 gui.PROP_SIZE)
+* "fill_angle" (또는 gui.PROP_FILL_ANGLE)
+* "inner_radius" (또는 gui.PROP_INNER_RADIUS)
+* "slice9" (또는 gui.PROP_SLICE9)
+
+모든 색상 값은 RGBA 값에 해당하는 vector4로 인코딩 됩니다.
+
+**x** - red color
+**y** - green color
+**z** - blue color
+**w** - alpha
+
+## GUI NODE PROPERTIES
+|  |  |  |  |
+| :------------ | :------------ | :------------ | :------------ |
+| **color** | 노드의 색상 | ``vector4`` | gui.get_color(), gui.set_color() |
+| **outline** | 노드의 외곽선 색 | ``vector4`` | gui.get_outline(), gui.set_outline() |
+| **position** | 노드의 위치 | ``vector3`` | gui.get_position(), gui.set_position() |
+| **rotation** | 노드의 회전값 (오일러각-각각의 축을 기준으로 회전하는 각도) | ``vector3`` | gui.get_rotation(), gui.set_rotation() |
+| **scale** | 노드의 스케일(각각의 축을 기준으로 스케일됨) | ``vector3`` | gui.get_scale(), gui.set_scale() |
+| **shadow** | 노드의 그림자 색상 | ``vector4`` | gui.get_shadow(), gui.set_shadow() |
+| **size** | 노드의 스케일되지 않은 사이즈(unscaled size) | ``vector3`` | gui.get_size(), gui.set_size() |
+| **fill_angle** | pie 노드에 색상을 채우기 위한 반시계 방향의 각도 | ``number`` | gui.get_fill_angle(), gui.set_fill_angle() |
+| **inner_radius** | pie 노드의 내부 반지름 | ``number`` | gui.get_inner_radius(), gui.set_inner_radius() |
+| **slice9** | slice9 노드의 가장자리 거리(edge distance) | ``vector4`` | - |
