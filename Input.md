@@ -93,7 +93,7 @@ function on_input(self, action_id, action)
 end
 ```
 
-> 컬렉션 프록시로 작업하려면, 컬렉션을 통해 입력이 어떻게 전달되는지를 이해하는것이 중요합니다. 만약 컬렉션 프록시를 사용해 입력을 획득할 수 없다면, 아래 [Input and Collection Proxies](Input and Collection Proxies)를 읽어 보시기 바랍니다.
+> 컬렉션 프록시로 작업하려면, 컬렉션을 통해 입력이 어떻게 전달되는지를 이해하는것이 중요합니다. 만약 컬렉션 프록시를 사용해 입력을 획득할 수 없다면, 아래 [Input and Collection Proxies](#Input and Collection Proxies)를 읽어 보시기 바랍니다.
 
 ## Input and Collection Proxies
 ㅁㄴㅇ
