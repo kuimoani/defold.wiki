@@ -181,6 +181,93 @@ end
 
 ![Input multitouch](http://www.defold.com/static/images/input/input_multitouch.png)
 
+## Text triggers
+텍스트 트리거는 임의의 텍스트 입력을 읽을 수 있게 해 줍니다. 텍스트 트리거는 두 가지 종류가 있습니다.
+
+#### TEXT
+이 입력 트리거는 보통의 텍스트 입력을 캡쳐합니다.
+
+텍스트 트리거는 액션 테이블의 "text" 필드를 입력된 문자를 포함한 문자열로 셋팅합니다. 이 동작은 버튼이 눌려질 때(press)에만 발생하며, "release"나 "repeated" 동작에는 반응하지 않습니다.
+
+```lua
+function on_input(self, action_id, action)
+    if action_id == hash("text") then
+        -- 입력된 문자를 "text" 노드에 이어 붙이기...
+        local node = gui.get_node("text")
+        local text = gui.get_text(node)
+        text = text .. action.text
+        gui.set_text(node, text)
+    end
+end
+```
+
+#### MARKED_TEXT
+이 기능은 단일 입력에 매핑되는 여러 개의 키 입력같은 아시아용 키보드에 주로 사용됩니다.
+
+예를 들어, iOS의 "Japanese-Kana" 키보드의 경우엔 10개의 키로 구성된 키보드를 가지고 있는데, 유저가 키를 조합하여 키보드의 위쪽에 사용가능한 심볼이 표시되게 됩니다.
+
+![Input marked text](http://www.defold.com/static/images/input/input_marked_text.png)
+
+각각의 키 입력은 별도 액션을 생성하며 "text" 필드에서 입력된 키입력의 모음을 액션 필드에 설정하게 됩니다.
+
+```
+{
+  repeated = false,
+  released = false,
+  text = た,
+  value = 0,
+  pressed = false,
+}
+```
+
+유저가 심볼이나 조합된 심볼을 선택하면, 보통의 텍스트 트리거 액션이 전송됩니다.
+
+## The input stack
+입력 포커스를 획득하는 게임 오브젝트는 입력을 수신하는 오브젝트 리스트에 우선 추가됩니다. 이 리스트는 인풋 스택(**input stack**)으로 불리는데, 입력 동작은 가장 상위의 오브젝트 컴포넌트로 먼저 전달되고 다름 컴포넌트로 차례로 전달되게 됩니다.
+
+![Input stack](http://www.defold.com/static/images/input/input_stack.png)
+
+이 동작의 전달(dispatch)은 동일한 프레임 내에서 발생하므로 스택의 아래방향으로 입력이 전달되는 것을 의도적으로 조작하지 않았다면, (아래 "Consuming input" 참고) 모든 수신 컴포넌트의 on_input() 함수가 동시에 입력을 받는것 처럼 보이게 됩니다.
+
+## Stack order
+모든 입력을 획득하는 게임 오브젝트가 있다면, 인풋 스택의 상위에 차례 차례 추가되게 됩니다.
+
+```lua
+-- "listener1.script"에서
+function init(self)
+        msg.post(".", "acquire_input_focus")
+end
+
+-- "listener2.script"에서
+function init(self)
+        msg.post(".", "acquire_input_focus")
+end
+```
+
+하지만, 오브젝트간의 초기화나 업데이트 순서는 알 수 없습니다. 따라서 특정한 순서로 리스너가 스택에 나타날 것이라는 보장은 되지 않습니다.
+
+특정 순서로 스택에 리스너가 필요한 상황이라면, 메세지들을 연결하여 오브젝트간의 특정 입력 순서를 강제로 적용하면 됩니다.
+
+```lua
+-- "listener1.script"에서
+function init(self)
+        -- 여기서 먼저 입력을 획득하고 "listener2"로 보냄
+        msg.post(".", "acquire_input_focus")
+        msg.post("listener2", "acquire_input")
+end
+
+-- "listener2.script"에서
+function on_message(self, message_id, message, sender)
+        if message_id == hash("acquire_input") then
+                -- 메세지를 받으면 입력 획득하기
+                msg.post(".", "acquire_input_focus")
+        end
+end
+```
+
+이 코드를 실행하면 인풋 스택이 아래와 같이 정렬됩니다.
+
+![Input stack order](http://www.defold.com/static/images/input/input_stack_order.png)
 
 
 
