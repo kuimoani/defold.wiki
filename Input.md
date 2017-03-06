@@ -269,6 +269,106 @@ end
 
 ![Input stack order](http://www.defold.com/static/images/input/input_stack_order.png)
 
+## Consuming input
+컴포넌트의 on_input() 코드는 액션을 스택 아래로 보낼지 말지를 제어할 수 있습니다.
+
+1. 만약 on_input() 코드가 false를 반환하거나 아무것도 반환하지 않으면(return문을 생략하면 lua에서 임의로 false값을 의미하는 nil을 반환함), 입력 액션을 인풋 스택의 다음 게임 오브젝트로 넘깁니다.
+2. 만약 게임 오브젝트 컴포넌트의 스크립트가 on_input()에서 true를 반환하면, 이 입력은 소비(consume)되어 버리며 인풋 스택의 다음 오브젝트로 전달하지 않습니다.
+
+> 게임 오브젝트는 여러 스크립트 컴포넌트를 가질 수 있습니다. 모든 입력 동작은 이 게임 오브젝트의 컴포넌트들에게 브로드캐스트 됩니다.
+
+> on_input() 함수가 없는 게임 오브젝트는 on_input() 함수가 false를 반환하는 것 처럼 입력 액션을 스택 순서대로 넘기게 됩니다.
+
+![Consuming input](http://www.defold.com/static/images/input/input_stack_consume.png)
+
+여기, 입력 소비(input consumption)가 게임의 각기 다른 파트간에 입력을 제어하는 간단하고 강력한  방법을 제공하는 몇 가지 사례가 있습니다. 예를 들어, 일시적으로 팝업 메뉴가 필요해서 게임의 한 부분에서 입력을 수신해야 하는 경우가 있습니다.
+
+터치 입력을 통해 마법사를 컨트롤하는 게임을 만든다고 가정해 봅시다. 화면 한 구석에는 HUD 메뉴가 플레이어가 게임을 중지(pause)할지 표시하고 있습니다.
+
+![Input pause menu](http://www.defold.com/static/images/input/input_pause_menu_1.png)
+
+일시중지 메뉴는 처음에는 숨겨져(disable) 있으며, 유저가 "PAUSE" HUD 메뉴를 터치하면 활성화 됩니다.
+
+```lua
+function init(self)
+        msg.post(".", "acquire_input_focus")
+end
+
+function on_input(self, action_id, action)
+        if action_id == hash("mouse_press") and action.pressed then
+                local x = action.x
+                local y = action.y
+                -- "pause" 노드를 가져와서 유저가 터치했는지 확인하기
+                local pausenode = gui.get_node("pause")
+                if gui.pick_node(pausenode, x, y) then
+                        -- pause 메뉴에게 알려주기
+                        msg.post("pause_menu", "show")
+                end
+        end
+end
+```
+
+![Input pause menu](http://www.defold.com/static/images/input/input_pause_menu_2.png)
+
+pause 메뉴는 색상이 입혀진 배경과 몇 가지 자식 메뉴 아이템으로 구성되어 있습니다. "background" 노드를 활성화/비활성화 해서 pause 메뉴 전체 GUI가 나타났다 사라졌다 할 수 있습니다.
+
+![Input pause GUI](http://www.defold.com/static/images/input/input_pause_gui.png)
+
+pause 메뉴 GUI는 아래 코드로 실행됩니다.
+
+```lua
+function init(self)
+        -- background 노드를 가져와 비활성화 하기
+        -- 모든 것이 자식 노드로 되어있음
+        local node = gui.get_node("background")
+        gui.set_enabled(node, false)
+end
+
+function on_message(self, message_id, message, sender)
+        if message_id == hash("show") then
+                -- 우선, pause 메뉴 보이기
+                local node = gui.get_node("background")
+                gui.set_enabled(node, true)
+
+                -- 이제 입력을 획득하면 우리는 입력스택 맨 위에 있겠지!
+                msg.post(".", "acquire_input_focus")
+        end
+end
+
+function on_input(self, action_id, action)
+        if action_id == hash("mouse_press") and action.pressed then
+                local x = action.x
+                local y = action.y
+                -- 노드를 가져와서 눌렸는지 확인하기
+                local loadnode = gui.get_node("load")
+                local savenode = gui.get_node("save")
+                local resumenode = gui.get_node("resume")
+                if gui.pick_node(loadnode, x, y) then
+                        print("THE GAME WILL LOAD...")
+                elseif gui.pick_node(savenode, x, y) then
+                        print("THE GAME WILL SAVE...")
+                elseif gui.pick_node(resumenode, x, y) then
+                        -- 게임 재개(resume)하기...
+                        -- 우선, pause 메뉴부터 숨기기
+                        local node = gui.get_node("background")
+                        gui.set_enabled(node, false)
+
+                        -- 마지막으로 입력 해지(release)하기
+                        msg.post(".", "release_input_focus")
+                end
+        end
+
+		-- 입력을 수신하는 동안엔, 입력을 소비(consume)해버리자
+		-- pause 메뉴가 보이는 동안엔 게임 컨트롤을 비활성화 함
+        return true
+end
+```
+
+pause 메뉴의 GUI 스크립트의 on_input() 함수는 메뉴가 보이는 동안엔 true를 반환합니다. 즉, 모든 입력 액션을 소모(consume)하므로 이 게임은 사용자 입력을 효과적으로 중지시킬 수 있습니다.
+
+
+
+
 
 
 
