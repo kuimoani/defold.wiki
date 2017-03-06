@@ -46,3 +46,54 @@ trigger type 에 마우스 오른쪽 클릭하고 "Add TYPE_trigger…​"를 �
 
 여기서, KEY_LEFT와 KEY_RIGHT 입력은 각각 "move_left" 와 "move_right" 라는 액션 이름으로 바인딩 되었습니다. 논리적인 액션과 하드웨어의 입력을 분리하는 이유는 나중에 하드웨어 입력이 어떤 동작을 트리거 할지 변경해야할 경우 한 곳만 수정하면 되기 때문입니다.
 
+## Acquiring and releasing input focus
+입력 동작(input action)을 듣기 위해서는, 게임 오브젝트에 스크립트(혹은 GUI 스크립트)를 생성하고 스크립트에서 "acquire_input_focus" 메세지를 자신의 게임 오브젝트로 보내면 됩니다.
+
+```lua
+function init(self)
+        msg.post(".", "acquire_input_focus")
+end
+```
+
+이 메세지는 Defold에게 현재 게임 오브젝트의 입력 동작을 직접 알려줍니다. 기술적으로, 이 오브젝트에게 발생하는 일은 **입력스택(input stack)**(자세한 설명은 아래 참고)에 추가됩니다. 입력 동작 듣기를 중지하기 위해서는 게임 오브젝트에 "release_input_focus" 메세지를 보내면 됩니다.
+
+```lua
+...
+msg.post(".", "release_input_focus")
+...
+```
+
+## on_input()
+입력 동작에 반응하기 위해서는, 게임 오브젝트(입력 포커스를 획득한)의 스크립트에 on_input() 함수가 필요합니다. 게임 엔진은 이 함수에 입력 동작들을 전달(dispatch) 합니다.
+
+```lua
+function on_input(self, action_id, action)
+```
+
+이 함수는 2개의 파라미터를 취합니다. ("self" 제외) :
+
+#### action_id
+인풋 바인딩(input bindings)에서 설정된 메세지의 이름. 해쉬됨
+#### action
+메세지 데이터를 포함하고 있는 Lua 테이블
+
+우리가 위에서 설정했던 "move_left" 과 "move_right" 바인딩을 다루기 위해서는 아래 코드처럼 작성하면 됩니다.
+
+```lua
+function on_input(self, action_id, action)
+        if action_id == hash("move_left") and action.pressed then
+                local pos = go.get_position()
+                pos.x = pos.x - 100
+                go.set_position(pos)
+        elseif action_id == hash("move_right") and action.pressed then
+                local pos = go.get_position()
+                pos.x = pos.x + 100
+                go.set_position(pos)
+        end
+end
+```
+
+> 컬렉션 프록시로 작업하려면, 컬렉션을 통해 입력이 어떻게 전달되는지를 이해하는것이 중요합니다. 만약 컬렉션 프록시를 사용해 입력을 획득할 수 없다면, 아래 [Input and Collection Proxies](Input and Collection Proxies)를 읽어 보시기 바랍니다.
+
+## Input and Collection Proxies
+ㅁㄴㅇ
