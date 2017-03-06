@@ -95,5 +95,96 @@ end
 
 > 컬렉션 프록시로 작업하려면, 컬렉션을 통해 입력이 어떻게 전달되는지를 이해하는것이 중요합니다. 만약 컬렉션 프록시를 사용해 입력을 획득할 수 없다면, 아래 [Input and Collection Proxies](#input-and-collection-proxies)를 읽어 보시기 바랍니다.
 
+## Action fields
+각각의 입력 메세지에 대해 on_input() 함수로 전달되는 액션 파라미터는 입력값, 입력의 위치, 입력 버튼의 "pressed", "repeated", "released" 상태와 같은 유용한 데이터를 포함하고 있는 Lua 테이블입니다.
+
+#### action.pressed
+입력이 검출된 첫번째 프레임에서 true, 그외에는 false
+#### action.repeated
+입력이 반복되고 있으면 true, 그 외에는 false. 이 값은 기본적으로 매 프레임마다 설정되지는 않지만 [프로젝트 설정(project settings)](Project settings#input)의 repeat_delay와 repeat_interval 의 설정에 따라 달라집니다.
+#### action.released
+입력이 해지(release)된 프레임에 true, 그 외에는 false
+
+> 사용 가능한 액션 필드를 자세히 보고 싶다면 [on_input()](http://www.defold.com/ref/go/#on_input) 참고
+
+## Screen positions
+마우스 입력 및 터치 입력은 위치(x, y) 뿐만 아니라 이동 반경(dx, dy)도 액션 테이블에 필드를 셋팅합니다. 또한 이 입력은 실제 화면 공간에 대하여 계산된 아래와 같은 특정 필드도 셋팅합니다.
+
+#### screen_x and screen_y
+실제 화면에서의 위치
+#### screen_dx and screen_dy
+마지막 업데이트 이후의 실제 화면에서의 변경된 위치(delta)
+
+이 필드는 레티나 디스플레이에서 낮은 해상도의 게임을 확대해서 실행하려 하는 경우처럼 게임월드에서의 위치와 화면에서의 픽셀 위치값이 서로 다르게 나오는 장치에서 유용합니다. 예를 들어 1024x768 해상도의 게임을 iPad에서 실행하면 2048x1536 물리 해상도에 매핑되어 "논리적" 픽셀이 4개의 실제 픽셀로 구성됩니다.
+
+## Key triggers
+키 트리거는 버튼 입력에 반응하는 간단한 키 입력입니다. 이 기능은 위에서 설정한 "move_left"와 "move_right"처럼 특정 버튼과 특정 함수를 엮는 것이 필요한 게임일 경우 유용합니다. 만약 임의의 키 입력을 읽어야 하는 경우, text triggers 를 사용하면 됩니다. (아래 참고)
+
+## Mouse triggers
+마우스 트리거는 input bindings에서 설정한 휠 입력과 마우스 버튼 입력으로 제공됩니다.
+
+#### Mouse button inputs
+마우스가 눌렸는지(press) 감지할 때 사용하면 됩니다. "MOUSE_BUTTON_LEFT", "MOUSE_BUTTON_RIGHT", "MOUSE_BUTTON_MIDDLE" 입력은 "MOUSE_BUTTON_1", "MOUSE_BUTTON_2", "MOUSE_BUTTON_3"과 동일합니다. 
+현재 MOUSE_BUTTON_LEFT (또는 MOUSE_BUTTON_1)입력 액션은 단일 터치 입력(single touch inputs)에 대해서도 전송됩니다.
+
+#### Mouse wheel inputs
+스크롤 동작을 감지할 때 사용하면 됩니다. action.value 필드는 휠이 스크롤 될 때 1, 그 외에는 0 값을 가지고 있습니다. (스크롤 동작은 버튼 입력과 동일하게 처리되며 Defold는 현재 터치패드의 미세한 스크롤 입력은 지원하지 않습니다.)
+
+#### Mouse movement
+마우스 움직임은 input bindings에서 바인딩 할 수 없고 action_id 이름을 설정할 수도 없습니다. 대신, action_id는 nil로 설정되고 액션 테이블에는 마우스의 위치와 이동값(delta movement)이 채워지게 됩니다.
+
+## Gamepad triggers
+게임 패드 트리거는 게임 함수에 표준 게임 패드 입력을 바인딩해 줍니다. Defold는 운영체제를 통해 여러 게임 패드를 지원하며 아래와 같은 바인딩을 제공합니다.
+
+1. 왼쪽, 오른쪽 스틱(방향, 클릭)
+2. 왼쪽, 오른쪽 디지탈 패드
+3. 왼쪽, 오른쪽 트리거
+4. 왼쪽, 오른쪽 숄더 버튼
+5. 시작, 뒤로가기, 가이드 버튼
+
+> 일반적으로 Xbox 컨트롤러에서는  A, B, X, Y 버튼으로, Playstation 컨트롤러에서는 square, circle, triangle, cross 버튼으로 해석됩니다.
+
+게임패드 입력은 액션 테이블의 gamepad 필드를 입력이 발생한 게임 패드의 번호로 설정합니다.
+
+```lua
+function on_input(self, action_id, action)
+    if action_id == hash("gamepad_start") then
+        ...
+        if action.gamepad == 0 then
+            -- gamepad 가 0이면 게임 접속을 하려는 동작임
+            ...
+        end
+    end
+end
+```
+
+## Touch triggers
+터치와 멀티터치 트리거는 액션 테이블에 action.touch 이라는 하위 테이블을 채웁니다. 이 테이블의 요소들은 1~n 순서(n은 터치된 입력의 수)로 번호가 나열되며 입력 데이터가 포함되어 있습니다.
+
+> 사용가능한 터치 액션 필드를 자세히 알고 싶다면 [on_input()](http://www.defold.com/ref/go/#on_input) 참고
+
+테이블이 배열처럼 넘버링 되어 있으므로, 아래와 같이 쉽게 조회할 수 있습니다.
+
+```lua
+function on_input(self, action_id, action)
+        if action_id == hash("touch") and #action.touch > 1 and #action.touch < 4 then
+                -- 2~3개 터치지점이 발생하면 마법 스파크 파티클을 각 포인트에 스폰시키기
+                for i, tpoint in ipairs(action.touch) do
+                        local pos = vmath.vector3(tpoint.x, tpoint.y, 0)
+                        factory.create("#factory", pos)
+                end
+        end
+end
+```
+
+여기서는 "factory" 컴포넌트가 factory.create()를 통해 간단한 파티클 이펙트를 스폰하는데 사용되었습니다. 두 세개 손가락으로 장치의 화면을 터치하면 손가락을 따라 파티클이 따라다니며 스폰되게 됩니다.
+
+![Input multitouch](http://www.defold.com/static/images/input/input_multitouch.png)
+
+
+
+
+
+
 ## Input and Collection Proxies
 ㅁㄴㅇ
