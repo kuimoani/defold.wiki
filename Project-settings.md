@@ -140,4 +140,43 @@ URI 포멧으로된 프로젝트 빌드 데이터를 찾을 위치
 #### max_resources
 동시에 로드할 수 있는 리소스의 최대 개수, 기본값 1024
 
+## Input
+#### repeat_delay
+버튼을 누르고 있을 때 반복(repeat)이 시작되기 전까지의 대기 시간(초), 기본값 0.5
+#### repeat_interval
+버튼을 누르고 있을 때 각 반복 사이의 대기 시간(초), 기본값 0.2
+#### gamepads
+OS의 게임패드 신호와 매핑하는 게임패드 구성 파일의 참조, 기본값 /builtins/input/default.gamepadsc
+#### game_binding
+액션을 하드웨어 입력과 매핑하는 입력 구성 파일의 참조, 기본값 /input/game.input_bindingc
+
+## Sprite
+#### max_count
+스프라이트의 최대 수, 기본값 128
+#### subpixels
+체크하면 스프라이트가 픽셀에 따라 정렬되지 않은 상태(unaligned)로 표시됨, 기본값 체크됨
+
+## Collection proxy
+#### max_count
+컬렉션 프록시의 최대 수, 기본값 8
+
+## Collection factory
+#### max_count
+컬렉션 팩토리의 최대 수, 기본값 128
+
+## Factory
+#### max_count
+게임 오브젝트 팩토리의 최대 수, 기본값 128
+
+## iOS
+#### app_icon_WxH
+가로 세로 크기 W x H 별로 사용할 어플리케이션 아이콘 이미지 파일
+#### launch_image_WxH
+해상도 가로 세로 크기 W x H 별로 사용할 어플리케이션 실행(launch) 이미지 파일. iOS는 실행(launch) 이미지에 따라 디스플레이 해상도를 선택함.
+#### pre_rendered_icons
+(iOS 6 and earlier) Check if your icons are pre-rendered. If this is unchecked the icons will get a glossy highlight added automatically.
+#### bundle_identifier
+번들 식별자는 iOS가 앱의 업데이트를 인식하도록 해줌. 번들 ID는 반드시 고유(unique)해야하며 Apple에 등록되어야 함. iOS와 OS X 앱에서 동일한 식별자를 사용할 수 없음.
+#### infoplist
+지정하면 앱을 번들로 만들 때 이 info.plist 파일을 사용함
 
