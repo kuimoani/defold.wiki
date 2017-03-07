@@ -104,6 +104,40 @@ triad나 normal과 같은 물리에서의 단위 오브젝트를 얼마나 크�
 #### contact_impulse_limit
 이 설정보다 작은 값은 접촉 충격(contact impulses)을 무시함, 기본값 0
 
+## Bootstrap
+#### main_collection
+어플리케이션을 시작할 때 사용할 컬렉션의 파일 참조, 기본값 /logic/main.collectionc
+#### render
+렌더링 파이프라인을 정의한 렌더 파일 참조, 기본값 /builtins/render/default.renderc
 
+## Graphics
+#### default_texture_min_filter
+최소화 필터링(min filtering)에 사용할 필터링 종류, linear(기본값) 또는 nearest
+#### default_texture_mag_filter
+최대화 필터링(mag filtering)에 사용할 필터링 종류, linear(기본값) 또는 nearest
+#### max_debug_vertices
+디버그용 버텍스(vertices)의 최대 개수. 물리 모형(physics shape)을 렌더링 하는데 사용됨, 기본값 10000
+#### texture_profiles
+이 프로젝트에서 사용할 텍스쳐 프로파일 파일, 기본값 /builtins/graphics/default.texture_profiles
+
+## Sound
+#### gain
+전역 게인(gain:볼륨), 0~1, 기본값 1
+#### max_sound_data
+최대 사운드의 수, 기본값 128
+#### max_sound_buffers
+동시에 사용할 수 있는 최대 사운드 버퍼 수, 기본값 32
+#### max_sound_sources
+동시에 재생할 수 있는 최대 사운드의 수, 기본값 16
+#### max_sound_instances
+동시에 사용할 수 있는 최대 사운드 인스턴스 수, 기본값 256
+
+## Resource
+#### http_cache
+체크하면 HTTP 캐쉬를 활성화 해서 네트워크 데이터를 더 빠르게 로드함
+#### uri
+URI 포멧으로된 프로젝트 빌드 데이터를 찾을 위치
+#### max_resources
+동시에 로드할 수 있는 리소스의 최대 개수, 기본값 1024
 
 
