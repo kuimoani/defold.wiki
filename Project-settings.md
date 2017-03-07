@@ -58,3 +58,52 @@ $ adb shell cat /mnt/sdcard/Android/data/com.defold.dmengine/files/log.txt
 #### bundle_resources (hidden setting)
 번들을 만들 때 결과 패키지에 그대로 복사해야하는 리소스 파일과 폴더를 포함하고 있는 디렉토리입니다. 이 디렉토리는 예를 들어 "/res" 같이 프로젝트 루트의 절대 경로(absolute path)로 지정됩니다. 이 리소스 디렉토리에는 platform 이나 architecure-platform 이라는 이름의 하위 폴더를 포함해야 합니다. 지원되는 플랫폼은 ios, android, osx 입니다. 지원되는 arc-platform 계열으로는 armv7-ios, arm64-ios, armv7-android, x86_64-osx 가 있습니다. 또한 common 이라는 이름의 하위 폴더에 모든 플랫폼의 공통적인 리소스 파일을 포함 시킬 수도 있습니다.
 
+## Display
+#### width
+어플리케이션 윈도우의 넓이 픽셀, 기본값 960
+#### height
+어플리케이션 윈도우의 높이 픽셀, 기본값 640
+#### high_dpi
+지원되는 디스플레이에 high dpi back buffer를 생성해서 더 높은 해상도로 게임을 렌더링 하게 함
+#### samples
+안티알리아싱(anti-aliasing) 샘플링을 위한 샘플 수, 기본값 0 (안티알리아싱을 끔)
+#### fullscreen
+체크하면 어플리케이션이 풀스크린으로 시작됨. 체크하지 않으면 창 모드로 실행됨
+#### update_frequency
+프레임 업데이트 주기, 기본값 60. 유효값은 60, 30, 20, 15, 12, 10, 6, 5, 4, 3, 2, 1
+#### variable_dt
+시간 간격을 실제 시간에 대비하여 측정할지 또는 고정(**update_frequency** 설정에 따라)할지 체크함
+#### display_profiles
+사용할 디스플레이 프로파일 파일을 지정함, 기본값 /builtins/render/default.display_profilesc
+#### dynamic_orientation
+체크하면 장치의 회전에 따라 portrait와 landscape가 동적으로 전환됨. 개발중인 앱은 이 설정에 따르지 않음.
+
+## Physics
+#### type
+어떤 물리 타입인지, 2D (기본값) 또는 3D
+#### gravity_y
+y-축의 월드 중력, 기본값은 -10 (자연 중력)
+#### debug
+체크하면 디버깅을 위해 물리 활동을 시각화 해줌
+#### debug_alpha
+물리 시각화를 위한 0~1 사이의 알파값, 기본값 0.9
+#### world_count
+동시에 존재할 수 있는 물리 월드의 최대 개수, 기본값 4개 (메모리 낭비 주의)
+#### gravity_x
+x-축의 월드 중력, 기본값은 0
+#### gravity_z
+z-축의 월드 중력, 기본값은 0
+#### scale
+게임 월드와 관련된 물리 월드를 0.01~1 값의 수치 정밀도로 얼마나 스케일 할지 설정, 기본값 0.02
+#### debug_scale
+triad나 normal과 같은 물리에서의 단위 오브젝트를 얼마나 크게 그릴지 설정, 기본값 30
+#### max_collisions
+얼마나 많은 충돌(collisions)을 스크립트들에게 보고할지 설정, 기본값 64
+#### max_contacts
+얼마나 많은 접촉 지점(contact points)을 스크립트들에게 보고할지 설정, 기본값 128
+#### contact_impulse_limit
+이 설정보다 작은 값은 접촉 충격(contact impulses)을 무시함, 기본값 0
+
+
+
+
