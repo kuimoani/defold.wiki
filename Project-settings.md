@@ -1,0 +1,60 @@
+# Project settings
+이 매뉴얼은 Defold 프로젝트를 셋팅하는 방법에 대해 설명합니다.
+
+"game.project" 파일은 프로젝트의 광범위한 설정을 포함하고 있으며 반드시 "game.project" 라는 이름으로 프로젝트의 루트에 위치해야 합니다. 게임이 실행되어 시작할 때 엔진이 수행하는 첫 번째가 바로 이 파일을 찾는 것 입니다.
+
+이 파일의 모든 설정은 카테고리별로 나누어져 있습니다. 파일 포멧은 간단한 텍스트 형식이며 일반적인 텍스트 에디터로 수정할 수 있습니다. 형식은 아래와 같습니다.
+
+```
+[category1]
+setting1 = value
+setting2 = value
+[category2]
+...
+```
+
+실제 예제는 아래와 같습니다.
+
+```
+[bootstrap]
+main_collection = /main/main.collectionc
+```
+
+**main_collection** 설정은 **bootstrap** 카테고리에 속해 있다는 것을 의미합니다. 위의 예제처럼 경로에 'c' 문자를 추가하면 이는 해당 파일의 컴파일 버전을 참조하고 있다는 뜻입니다. 또한 프로젝트의 루트경로가 실제 루트경로로 취급되므로 경로 설정에 '/'를 사용하였습니다.
+
+아래엔 사용가능한 모든 설정값들이 섹션별로 정렬되어 있습니다. 몇몇 셋팅은 에디터상에서 노출되지 않고 있지만("hidden setting"으로 표시됨) "game.project"에서 마우스 오른쪽 버튼을 누르고 **Open With ▸ Text Editor** 메뉴를 선택해서 직접 셋팅을 할 수 있습니다.
+
+## 엔진 시작시에 config 값들 설정하기
+엔진이 시작될 때, 커맨드 라인에서 "game.project" 설정을 재정의하는 config 값을 제공할 수 있습니다.
+
+```
+# 부트스트랩(bootstrap) 컬렉션 지정하기
+$ dmengine --config=bootstrap.main_collection=/my.collectionc
+
+# "test.my_value"에 커스텀 밸류 설정하기
+$ dmengine --config=test.my_value=4711
+```
+
+커스텀 밸류(custom values)는 (다른 config value와 마찬가지로) [sys.get_config()](http://www.defold.com/ref/sys/#sys.get_config) 로 읽을 수 있습니다.
+
+## Project
+#### title
+어플리케이션의 타이틀
+#### version
+어플리케이션의 버전
+#### write_log
+체크하면 엔진은 프로젝트의 루트에 "log.txt" 로그 파일을 씁니다. iOS에서 실행시에는 로그파일은 iTunes의 **Apps** 탭과 **File Sharing** 섹션에서 액세스 할 수 있습니다. Android에서는 앱의 외부 스토리지(external storage)에 저장되어, 예를 들어 "dmengine" 라는 이름의 개발 앱을 실행중일 때는 아래와 같은 경로에서 로그를 볼 수 있습니다.
+
+```
+$ adb shell cat /mnt/sdcard/Android/data/com.defold.dmengine/files/log.txt
+```
+
+#### compress_archive
+번들을 만들 때 데이터 압축을 활성화 합니다. 모든 플랫폼에 적용되며 압축된 모든 데이터를 이미 포함하고 있는 apk를 사용하는 Android는 제외됩니다.
+#### dependencies
+이 프로젝트가 사용하는 프로젝트의 **Library URL:s** ([Defold dashboard](http://dashboard.defold.com/)에서 찾을 수 있음) 을 쉼표로 구분하여 나열합니다. 종속 프로젝트의 멤버여야 합니다.
+#### custom_resources (hidden setting)
+프로젝트에 포함될 쉼표로 구분된 리소스 목록입니다. 디렉토리가 지정되면 이 디렉토리의 모든 파일과 디렉토리들이 재귀적으로(recursively) 포함됩니다.
+#### bundle_resources (hidden setting)
+번들을 만들 때 결과 패키지에 그대로 복사해야하는 리소스 파일과 폴더를 포함하고 있는 디렉토리입니다. 이 디렉토리는 예를 들어 "/res" 같이 프로젝트 루트의 절대 경로(absolute path)로 지정됩니다. 이 리소스 디렉토리에는 platform 이나 architecure-platform 이라는 이름의 하위 폴더를 포함해야 합니다. 지원되는 플랫폼은 ios, android, osx 입니다. 지원되는 arc-platform 계열으로는 armv7-ios, arm64-ios, armv7-android, x86_64-osx 가 있습니다. 또한 common 이라는 이름의 하위 폴더에 모든 플랫폼의 공통적인 리소스 파일을 포함 시킬 수도 있습니다.
+
