@@ -434,3 +434,129 @@ return M
 ```
 
 또한 모듈을 사용자에게 노출하는 대신에 내부 상태를 다룰 수 있는 함수를 제공해야 합니다.  만약 내부 상태를 다루는 함수를 제공하면 모듈의 사용자에게 영향을 미치지 않으면서 모듈의 내부 작업만 리펙토링 하기 쉬워집니다. 상태를 캡슐화 하는 것은 OOP 언어에서 일반적이지만 Lua 모듈 개발에서도 마찬가지로 적용됩니다.
+
+### Stateless or stateful modules?
+상태가 있는 모듈(stateful modules)은 내부 상태를 유지하여 모듈의 모든 사용자 간에 공유되는 싱글톤(singleton)과 비교할 수 있습니다.
+
+```lua
+local M = {}
+
+-- 모듈의 모든 사용자가 이 테이블을 공유함
+local state = {}
+
+function M.do_something(foobar)
+	table.insert(state, foobar)
+end
+
+return M
+```
+
+상태가 없는 모듈(stateless modules)은  어떠한 내부 상태도 유지하지 않습니다. 대신 모듈 사용자에게 local인 개별 테이블로 상태를 노출(externalize )하는 메커니즘을 제공합니다. 상태가 없는 모듈로 접근하는 대부분의 방법으로는 **create()** 혹은 **new()** 같은 모듈 내의 생성자 함수를 호출하는 것에 종종 의존합니다.  생성자 함수는 상태가 저장된 테이블을 리턴하며, 구현에 따라서 때로는 모듈 함수 자체가 되기도 합니다.
+
+### state table만 사용하는 Stateless modules
+아마도 가장 쉬운 방법은 상태(state)만을 포함한 새 테이블을 반환하는 생성자 함수를 사용하는 것일 겁니다. 이 상태(state)는 state table을 다루는 모든 함수의 첫 번째 파라메터로 명시적으로 모듈로 보냅니다.
+
+```lua
+local M = {}
+
+local function private_function(self, bar)
+	return self.public_variable .. bar
+end
+
+function M.public_function(self, bar)
+	return private_function(self, bar)
+end
+
+function M.new(foo)
+	local instance = {
+		public_variable = foo
+	}
+	return instance
+end
+
+return M
+```
+
+아래와 같이 모듈을 사용할 수 있습니다.
+
+```lua
+local foobar = require(“foobar”)
+local fb = foobar.new(“foo”)
+print(fb.public_variable)
+print(foobar.public_function(fb, “bar”))
+```
+
+### metatables를 사용하는 Stateless modules
+> Metatables는 Lua의 강력한 기능입니다. 어떻게 동작하는지 좋은 튜토리얼은 http://nova-fusion.com/2011/06/30/lua-metatables-tutorial/ 에서 찾을 수 있습니다.
+
+또 다른 접근법으로는 호출 때마다 모듈의 public 함수들과 상태를 포함한 새 테이블을 리턴하는 생성자 함수를 사용하는 방법이 있습니다.
+
+```lua
+local M = {}
+
+local function private_function(self, bar)
+	return self.public_variable .. bar
+end
+
+function M:public_function(bar)
+	return private_function(self, bar)
+end
+
+function M.new(foo)
+	local instance = {
+		public_variable = foo
+	}
+	return setmetatable(instance, { __index = M })
+end
+
+return M
+```
+
+아래 방법으로 이 모듈을 사용할 수 있습니다.
+
+```lua
+local foobar = require(“foobar”)
+local fb = foobar.new(“foo”)
+print(fb.public_variable)
+print(fb:public_function(“bar”))
+```
+
+> 모듈에서 함수를 정의하고 호출할 때 콜론(:) 연산자를 사용합니다. o:foo(x) 과 같은 표현식은 o.foo(o, x) 의 다른 표현이며, 함수 선언시에는 첫 번째 파라미터로 self가 추가됩니다.
+
+> 더 자세한 내용은 http://www.lua.org/pil/5.html 참고
+
+### Stateless modules using closures
+모듈을 정의하는 세 번째 방법으로는 Lua closures(http://www.lua.org/pil/6.1.html 참고)를 사용하는 방법이 있습니다. 함수는 인스턴스를 리턴하고 클로저는 인스턴스와 private, public 데이터와 함수들을 포함하고 있습니다. 여기서는 metatables를 사용할 때 처럼 인자값(명시적으로나 암시적으로나 콜론(:) 연산자를 사용하는)으로 인스턴스를 넘길 필요가 없습니다. 또한 이 방법은 함수 호출이 "__index" metamethods 를 통할 필요가 없으므로 metatables을 사용하는 것 보다 다소 빠릅니다. 한 가지 단점은 각 클로저가 메소드의 복제본을 포함하므로 메모리 소모가 크다는 점입니다. 또 다른 단점은 깔끔한 방법으로 인스턴스 메소드를 몽키 패치(monkey patch)할 수 없다는 점이 있습니다.
+
+```lua
+local M = {}
+
+function M.new(foo)
+	local instance = {
+		public_variable = foo
+	}
+
+	local private_variable = ""
+
+	local private_function = function(bar)
+		return instance.public_variable .. private_variable .. bar
+	end
+
+	instance.public_function = function(bar)
+		return private_function(bar)
+	end
+
+	return instance
+end
+
+return M
+```
+
+아래와 같은 방법으로 모듈을 사용하십시오.
+
+```lua
+local foobar = require(“foobar”)
+local fb = foobar.new(“foo”)
+print(fb.public_variable)
+print(fb.public_function(“bar”))
+```
