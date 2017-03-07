@@ -97,3 +97,36 @@ dbg.start("192.168.5.101")
 3. ZeroBrane을 재시작
 
 ![Other recommended settings](http://www.defold.com/static/images/debugging/otherrecommended.png)
+
+## Hot reloading
+Defold는 리소스들을 핫리로드 할 수 있습니다. 게임을 개발중일 때 이 기능은 특정 작업을 대단히 빠르게 할 수 있게 도움을 줍니다. 게임이 라이브 상태로 실행중인 동안에도 스크립트를 변경 할 수 있게 해 줍니다. 일반적인 사용 사례로는 게임플레이 매개변수들을 조정하거나 게임 실행중에 디버깅을 수행하는 사례 등이 있습니다.
+
+변경된 리소스를 리로드하려면,  **Edit ▸ Reload Resource** 메뉴를 선택하거나 해당 단축키를 누르면 됩니다.
+
+![Reloading resources](http://www.defold.com/static/images/debugging/debugging_hot_reload.png)
+
+모든 스크립트 컴포넌트는 on_reload() 함수를 정의할 수 있습니다. 이 함수를 정의하면 스크립트가 에디터에서 게임으로 리로드 될 때 언제든지 호출 됩니다.
+
+```lua
+function on_reload(self)
+    -- 현재 속도 출력
+	print(self.velocity)
+
+    -- 속도를 0으로 설정
+    self.velocity = vmath.vector3()
+end
+```
+
+## Visual profiler
+Defold 엔진은 프로파일링 정보를 게임 실행중에 표시할 수도 있습니다. 이 기능은 디버깅이나 최적화를 할 때 큰 도움이 됩니다.
+
+```lua
+function on_reload(self)
+    -- 핫리로드 될 때 프로파일러를 켬
+	msg.post("@system:", "toggle_profile")
+end
+```
+
+프로파일러는 어플리케이션이 실행중일 때 실시간 정보를 표시합니다.
+
+![Visual profiler](http://www.defold.com/static/images/debugging/debugging_profiling.png)
