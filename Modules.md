@@ -317,3 +317,121 @@ print(summult.mult(5,2))
 ```
 
 이제, 재정의 된 후에도 **summult.mult(5,2)**는 여전히 10을 리턴(1을 예상했겠지만)합니다. 이 문제는 유저가 모듈 테이블에서 **sum()** 함수를 변경 했지만 **multi()** 내부적으로는 여전히 local과 수정되지 않은 함수를 사용하기 때문입니다.
+
+### global scope를 오염시키지 말고 내부 상태(internal state)를 노출시키거나 새어나오지 않게 하기
+이 모범사례는 모듈에만 국한된 것은 아니지만 전역 범위(global scope)에서 상태를 저장하거나 함수를 정의하면 안되는 중요성을 다시 한 번 상기할 가치가 있습니다. 전역 범위에서 상태를 저장하는 명백한 위험성 중 하나는 모듈의 상태가 노출된다는 것이 있으며 다른 위험성으로는 동일한 global 변수를 사용할 때 두 모듈에서 문제가 발생할 수도 있다는 것입니다. Defold는 동일한 컬렉션의 오브젝트 간에만 Lua context를 공유하므로 진정한 의미의 전역 범위(global scope)는 존재하지 않습니다.
+
+개발하는 동안에는 global table을 모니터링 해서 global table이 수정될 때 마다 **error()** 를 발생시키는 것이 좋습니다.
+
+> 자세한 정보는 Lua Wiki 페이지 http://lua-users.org/wiki/DetectingUndefinedVariables 참고
+
+이 코드는 global table을 보호하는데 사용될 수 있습니다.
+
+```lua
+-- 새 인덱스로부터 테이블을 보호하기 위한 모듈. 일반적으로 global scope를 보호하는데 사용됨
+-- https://gist.github.com/britzl/546d2a7e32a3d75bab45 에서 최신 버전 가져오기
+-- @module superstrict
+-- @usage
+--
+--	-- Defold 사용 예제
+--	-- gameobject와 gui script의 라이프사이클 함수들을 허용함
+--	-- 또한 데스크탑에서 더미 구현을 위해 facebook과 iap 모듈 할당을 허용함
+--	-- whitelist가 패턴이 일치하는지를 다루고 이 예제에서 '__' 접두어가 있는 모든 함수 또한 전역 범위(global scope)에서 허용 됨
+-- 	local superstrict = require("superstrict")
+-- 	superstrict.lock(_G, { "go", "gui", "msg", "url", "sys", "render", "factory", "particlefx", "physics", "sound", "sprite", "image", "tilemap", "vmath", "matrix4", "vector3", "vector4", "quat", "hash", "hash_to_hex", "hashmd5", "pprint", "iap", "facebook", "push", "http", "json", "spine", "zlib", "init", "final", "update", "on_input", "on_message", "on_reload", "__*" })
+--
+--	-- 허용됨
+--	__allowed = "abc"
+--
+--	-- 허용됨
+--	facebook = dummy_fb
+--
+--	-- 허용됨
+--	function init(self)
+--	end
+--
+--	-- 에러 발생함
+--	if foo == "bar" then
+--	end
+--
+--	-- 에러 발생함
+--	function global_function_meant_to_be_local()
+--	end
+--
+local M = {}
+
+-- 테이블과 whitelist 이름을 매핑함
+local whitelisted_names = {}
+
+-- 잠겨진 테이블에 허용되지 않는 액세스를 할 필요가 있으므로 누구도 에러 함수로 엉망으로 만들지 않도록 확인할 것
+local _error = error
+
+
+--- 테이블의 키가 whitelist에 있는지 없는지 체크
+-- @param t whitelist 이름을 체크하려는 테이블
+-- @param n 체크하려는 변수의 이름
+-- @return true n이 t의 whitelist에 포함되어 있다면
+local function is_whitelisted(t, n)
+	for _,whitelisted_name in pairs(whitelisted_names[t] or {}) do
+		if n:find(whitelisted_name) then
+			return true
+		end
+	end
+	return false
+end
+
+--- 보호된 새 인덱스
+-- 지정된 이름이 whitelist 테이블에 있는지 체크함.
+-- 없으면 에러 발생시킴
+-- @param t 새 인덱스가 셋팅된 테이블
+-- @param n 테이블에 셋팅된 변수 이름
+-- @param v 셋팅된 값
+local function lock_newindex(t, n, v)
+	if is_whitelisted(t, n) then
+		rawset(t, n, v)
+		return
+	end
+
+	_error("테이블 [" .. tostring(t) .. "] 은 잠겼습니다. '" .. n .. "'에 값을 쓰려고 시도중입니다. 당신은 whitelist에 추가하거나 local로 '" .. n .. "' 을 선언해야 합니다.", 2)
+end
+
+--- 보호된 __index
+-- 정의되지 않은 값을 읽으려 하면 에러 발생
+-- @param t 새 인덱스가 셋팅된 테이블
+-- @param n 테이블에 셋팅된 변수 이름
+local function lock_index(t, n)
+	if is_whitelisted(t, n) then
+		return rawget(t, n)
+	end
+
+	_error("테이블 [" .. tostring(t) .. "] 은 잠겼습니다. 정의되지 않은 값 '" .. n .. "'을 읽으려 시도중입니다.", 2)
+end
+
+--- 테이블 잠그기. 테이블에 새 값(함수 및 변수)이 할당되는 것을 방지함
+-- 일반적인 용도로는 global scope를 실수로 할당하지 못하게 lock(_G) 를 호출해 보호하는 것임
+-- @param t 잠그려는 테이블
+-- @param whitelist 테이블에 허용된 이름의 목록
+function M.lock(t, whitelist)
+	assert(t, "잠그려면 테이블을 넘겨야 함")
+	whitelisted_names[t] = whitelist or {}
+	local mt = getmetatable(t) or {}
+	mt.__newindex = lock_newindex
+	mt.__index = lock_index
+	setmetatable(t, mt)
+end
+
+---
+-- 테이블 언락하기
+-- @param t 언락하려는 테이블
+function M.unlock(t)
+	assert(t, "언락하려면 테이블을 넘겨야 함")
+	local mt = getmetatable(t) or {}
+	mt.__newindex = rawset
+	mt.__index = rawget
+	setmetatable(t, mt)
+end
+
+return M
+```
+
+또한 모듈을 사용자에게 노출하는 대신에 내부 상태를 다룰 수 있는 함수를 제공해야 합니다.  만약 내부 상태를 다루는 함수를 제공하면 모듈의 사용자에게 영향을 미치지 않으면서 모듈의 내부 작업만 리펙토링 하기 쉬워집니다. 상태를 캡슐화 하는 것은 OOP 언어에서 일반적이지만 Lua 모듈 개발에서도 마찬가지로 적용됩니다.
