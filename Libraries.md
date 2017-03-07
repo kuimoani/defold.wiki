@@ -31,3 +31,39 @@ Defold 서버는 프로젝트가 공유되는 폴더를 포함하고 있다는�
 이제  Project Explorer에 공유된 폴더가 표시되고 공유된 모든것을 사용할 수 있습니다. 변경사항을 라이브러리 프로젝트에 동기화 하면 프로젝트에서 사용할 수 있게 됩니다.
 
 ![Library setup done](http://www.defold.com/static/images/libraries/libraries_done.png)
+
+## Troubleshooting
+### Broken references
+라이브러리 공유는 공유된 폴더에 위치한 파일들만 포함합니다. 만약 공유 계층구조가 아닌 위치의 에셋 참조를 생성하면 참조 경로가 깨지게 됩니다.
+
+예를 들어, "shared_sprites" 라이브러리 폴더에는 아틀라스가 포함되어 있습니다. 아틀라스에는 PNG 이미지들이 모여져 있지만 실제로 이 이미지들은 공유되지 않은 라이브러리 프로젝트의 폴더에 있습니다.
+
+![Bad references](http://www.defold.com/static/images/libraries/libraries_bad_references.png)
+
+Text Editor(기본 Atlas Editor 말고)로 아틀라스를 열어보면 수집된 이미지들의 경로를 볼 수 있습니다.
+
+```
+images {
+  image: "/cards_example/images/clubmaster.png"
+}
+images {
+  image: "/cards_example/images/heartson.png"
+}
+images {
+  image: "/cards_example/images/tree.png"
+}
+images {
+  image: "/cards_example/images/pot.png"
+}
+images {
+  image: "/cards_example/images/heart.png"
+}
+```
+
+이제 문제가 무엇인지 명확해 졌습니다. 아틀라스 파일은 로컬 프로젝트에 존재하지 않는 경로로 PNG 이미지들을 참조하고 있습니다. 이 문제는 "/cards_example/images" 폴더 경로를 라이브러리 프로젝트의 shared folders 목록에 추가해서 해결할 수 있습니다. 다른 방법으로는 "/cards_example/images" 폴더를 로컬에 생성하고 PNG 파일들을 복사하는 방법도 있습니다.
+
+### Name collisions
+"dependencies" Project setting 에서 여러 프로젝트의 URL을 나열할 수 있으므로 이름 충돌이 발생할 수도 있습니다. 이는 "include_dirs" Project setting에서 동일한 이름으로 종속 프로젝트 공유 폴더를 사용한 경우 발생합니다.
+
+Defold는 "dependencies" 목록에 지정된 프로젝트 URL 순서에서 동일한 이름 중에 마지막 경로를 제외한 모든 참조를 무시함으로서 이름 충돌을 해결합니다. 예를 들어 dependencies에 3개의 라이브러리 URL이 있는데 전부 폴더명이 "items"라면, 가장 마지막에 있는 "item" 폴더만이 표시됩니다.
+
