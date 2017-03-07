@@ -180,3 +180,36 @@ OS의 게임패드 신호와 매핑하는 게임패드 구성 파일의 참조, 
 #### infoplist
 지정하면 앱을 번들로 만들 때 이 info.plist 파일을 사용함
 
+## Android
+#### app_icon_WxH
+가로 세로 크기 W x H 별로 사용할 어플리케이션 아이콘 이미지 파일
+#### version_code
+앱 버전을 나타내는 정수형 숫자. 업데이트 마다 값을 증가 시켜야 함
+#### push_icon_NNN
+안드로이드에서 커스텀 푸쉬 알림에 사용할 이미지 파일. 이 아이콘은 자동으로 로컬이나 원격 푸쉬알림에서 사용됨. 설정하지 않으면 기본값으로 어플리케이션 아이콘을 사용함
+#### push_field_title
+알림 타이틀로 사용할 페이로드 JSON 필드를 지정함. 아무 값도 지정하지 않으면 타이틀로 어플리케이션의 이름을 사용함
+#### push_field_text
+알림 내용에 사용할 페이로드 JSON 필드를 지정함. 아무 값도 지정하지 않으면 iOS와 마찬가지로 alert 필드의 텍스트를 사용함
+#### package
+패키지 식별자
+#### gcm_sender_id
+Google Cloud Messaging의 Sender Id. 푸쉬 알림을 사용하도록 Google에서 정해준 문자열로 설정함
+#### manifest
+설정하면 번들을 만들 때, 지정된 Android manifest XML 파일을 사용함
+#### iap_provider
+사용할 스토어를 지정함. Amazon과 GooglePlay 사용 가능, 기본값 GooglePlay
+#### input_method
+Android 장치에서 키보드 입력을 받는데 사용되는 방법을 지정함. 유효한 옵션은 KeyEvent (옛날꺼) 그리고 HiddenInputField (새거) 가 있음. 기본값은 KeyEvent
+
+## OS X
+#### app_icon
+Image file to use as application icon on OS X.
+#### infoplist
+If set, use the specified info.plist file when bundling.
+#### bundle_identifier
+The bundle identifier lets OS X recognize updates to your app. Your bundle ID must be registered with Apple and be unique to your app. You cannot use the same identifier for both iOS and OS X apps.
+
+## Windows
+#### app_icon
+Windows에서 어플리케이션 아이콘으로 사용할 이미지 파일
