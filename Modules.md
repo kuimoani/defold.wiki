@@ -213,3 +213,107 @@ end
 
 모듈 메커니즘을 사용하여 이제 우리는 이름 충돌을 피하고 공유된 기능을 캡슐화 할 수 있게 되었습니다.
 
+## Best practices
+
+### Naming conventions
+There are many different ways to define the module table, but we recommend using the standard of naming the table containing the public functions and values **M** (See http://lua-users.org/wiki/ModuleDefinition). The use of the name **M** helps, since it prevents mistakes like accidentally shadowing the module table by a function argument with the same name.
+모듈 테이블을 정의하는 방법은 여러 가지가 있지만, public 함수나 값이 포함된 테이블의 표준 이름으로 **M** (http://lua-users.org/wiki/ModuleDefinition 참고)을 사용하는 것을 추천합니다. **M** 이름을 사용하는 것은 동일한 이름의 함수로 모듈 테이블을 따라해 버리는 실수 따위를 방지하는데 도움이 됩니다.
+
+```lua
+--- 모듈 설명
+-- @module foobar
+local M = {}
+
+--- bar 상수값 설명
+-- @field BAR
+local M.BAR = "bar"
+
+local function private_function()
+end
+
+-- 모듈이 싱글턴이 아닌 상태(non-singleton)를 유지 해야 하는 경우, 현 상태의 "인스턴스"를 리턴하는 함수를 생성해야 함. 그 다음 이 인스턴스는 모듈 함수로 넘겨짐
+-- @foobar의 인스턴스를 리턴
+function M.create()
+        local foobar = {
+                foo = "foo"
+        }
+        return foobar
+end
+
+--- 이 함수에서는 뭔가 작업합니다...
+-- @function do_something
+-- @param foobar
+-- @return foo
+function M.do_something(foobar)
+        return foobar.foo
+end
+
+--- 이 함수에서도 뭔가 작업합니다...
+-- @function do_something_else
+-- @param foobar
+-- @return foobar
+function M.do_something_else(foobar)
+        return M.do_something(foobar) + M.BAR
+end
+
+return M
+```
+
+### Allow monkey patching
+> "몽키 패치(monkey patch)는 원본 소스 코드를 변경하지 않고 동적 언어의 런타임 코드를 수정하거나 확장하는 한 방법입니다."
+— Wikipedia
+
+Lua는 동적 언어이므로 내장된 모듈 전부를 수정하는 것이 가능합니다. 이는 테스트와 디버깅이 주 목적일 경우 대단히 강력하고 유용합니다. 몽키 패치는 강력한 커플링을 쉽게 유도하므로 일반적으로 좋은 생각은 아닙니다. 하지만 새 모듈을 작성하는 경우에는 몽키 패치가 가능하게 커스텀 모듈을 만드는 것이 좋습니다. Lua는 아래와 같이 할 수 있게 해 줍니다.
+
+```lua
+-- mymodule.lua
+local M = {}
+
+M.foo = function()
+  print('이것은 public 모듈 함수이다.')
+end
+
+setmetatable(M, {
+  __newindex = function(m, t)
+	error('유저가 ' .. t .. ' 속성을 모듈에 추가하려고 시도했다!')
+  end
+})
+
+return M
+```
+
+위의 트릭은 좋은 아이디어는 아닙니다. 모듈에 무엇을 사용할지 결정하는 것은 유저에게 맡기는 것이 좋습니다.
+
+### Beware of locals
+위에서 언급한 스타일로 모듈을 정의하지 않기로 했다면, local을 사용하는 방법을 조심해야 합니다. 여기 예제가 있습니다. ([kiki.to](http://kiki.to/blog/2014/04/04/rule-3-allow-monkeypatching/) 에서 발췌):
+
+```lua
+local M = {}
+
+local function sum(a, b)
+	return a + b
+end
+
+local function mult(a, b)
+	local result = 0
+	for i=1,b do
+		result = sum(result, a)
+	end
+	return result
+end
+
+M.sum = sum
+M.mult = mult
+
+return M
+```
+
+이것은 아주 간단한 계산기 모듈입니다. 이 모듈 테이블이 마지막에 어떻게 public 함수들을 할당하는지 잘 살펴보십시오. 또한 local **mult()** 함수가 local **sum()** 함수를 어떻게 사용하는지도 살펴보십시오. 이렇게 하는 것이 조금 빠를 수도 있지만 여기엔 미묘한 문제가 있을 수 있습니다. 만약 우리가 어떤 이유로 아래와 같이 모듈을 몽키 패치(monkey patch) 하려 한다면:
+
+```lua
+local summult = require("summult")
+summult.sum = function(a,b) return 1 end
+print(summult.mult(5,2))
+```
+
+이제, 재정의 된 후에도 **summult.mult(5,2)**는 여전히 10을 리턴(1을 예상했겠지만)합니다. 이 문제는 유저가 모듈 테이블에서 **sum()** 함수를 변경 했지만 **multi()** 내부적으로는 여전히 local과 수정되지 않은 함수를 사용하기 때문입니다.
