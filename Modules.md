@@ -112,3 +112,104 @@ local origin
 
 우리는 이 버그를 쉽게 해결하는 방법을 곧 살펴볼 예정입니다. 하지만 우선 더 미묘한 문제부터 살펴 보도록 합시다.
 
+## Name spaces
+위의 Lua 파일에서, 우리는 데이터를 저장하는데 사용되는 origin 변수를 정의했습니다. 이 변수명은 나중에 문제를 일으킬 수도 있습니다. 예를 들어, 전혀 다른 상황의 "origin" 이라는 이름을 사용하며 다른 종류로 동작하는 나비를 추가해야한다고 가정해 봅시다. 이것은 이름 충돌이 일어나게 됩니다. 이름 충돌을 방지하는 방법 중 하나는 변수나 함수 모두에게 파일명으로 접두어를 붙이는 방법이 있습니다.
+
+```lua
+local flying_origin
+
+function flying_fly_randomly(radius)
+        ...
+```
+
+이 방법은 잘 동작하지만, Lua는 데이터와 스크립트 코드를 구성하는 간단하고 우아한 방법인 모듈(modules)을 제공합니다.
+
+## Modules
+Lua 모듈은 동작(behaviours)과 함수(functions)를 위한 컨테이너로 사용하는 Lua 테이블입니다. 여기 "flaying.lua"의 모듈 버전이 있습니다. 여기엔 위에서 다루었던 데이터 공유 문제를 해결하기 위한 수정사항도 포함되어 있습니다.
+
+```lua
+-- "M" 테이블에 모듈을 포함시킴
+local M = {}
+
+-- 테이블을 원래 위치를 저장하도록 사용함
+-- 모듈이 모든 게임 오브젝트의 공유된 Lua context의 일부분이 되므로 origin 변수를 직접적으로 저장할 수 없음, 하나 이상의 GO가 이 모듈을 사용하면 덮어 씌워짐
+-- Note that the module becomes part of all game objects'
+-- shared Lua context so we can't just store the origin in
+-- a variable straight - it would be overwritten if more than
+-- one GO used this module
+M.origins = {}
+
+-- 원본 위치에서 "radius" 거리만큼 랜덤한 위치로 날려보냄
+-- 날려 보낸 후 "fly_randomly_done" 메세지를 되돌려 보냄
+function M.fly_randomly(radius)
+        -- radius 를 지정하지 않았으면 100으로 셋팅
+        radius = radius or 100
+        -- 원래 위치를 인덱싱하는 현재 오브젝트의 id가 필요함
+        -- "."을 사용할 수 없음
+        local go_id = go.get_id()
+        -- 저장된적이 없으면 현재 위치를 origins에 저장함
+        if flying.origins[go_id] == nil then
+                flying.origins[go_id] = go.get_world_position(go_id)
+        end
+
+        -- 원래 위치에서 "radius" 까지의 최대 거리의 랜덤 위치 알아내기
+        local rand_angle = math.random(0, 3.141592 * 2)
+        local rand_radius = math.random(radius)
+        local offset = vmath.rotate(vmath.quat_rotation_z(rand_angle),
+                                    vmath.vector3(rand_radius, 0, 0))
+        local rand_pos = flying.origins[go_id] + offset
+        -- 너무 빠른 애니메이션을 방지하기 위해 radius에 대해 스케일된 랜덤 재생시간(duration)을 셋팅함
+        local rand_duration = math.random(radius) / 100 + (radius / 200)
+        -- 애니메이션 처리, 완료 후에 메세지를 돌려보냄
+        go.animate(".", "position", go.PLAYBACK_ONCE_FORWARD,
+                rand_pos, go.EASING_INOUTSINE, rand_duration, 0.0,
+                function ()
+                        msg.post("#", "fly_randomly_done")
+                end)
+end
+
+return M
+```
+
+이전 스크립트와의 차이점은 데이터(**flying.origins**)와 함수(**flying.fly_randomly()**)로 채워진 flying 테이블을 생성한 것이 다릅니다. 우리는 이 테이블을 리턴해서 모듈을 완료하고, 이 모듈을 사용하기 위해 나비의 스크립트를 아래처럼 변경하면 됩니다.
+
+```lua
+flying = require "modules_example.flying"
+
+function init(self)
+        flying.fly_randomly()
+end
+
+function on_message(self, message_id, message, sender)
+        if message_id == hash("fly_randomly_done") then
+                flying.fly_randomly()
+        end
+end
+```
+
+외부 파일을 요청(require)하면, 요청된 스크립트의 리턴값을 변수에 할당합니다.
+
+```lua
+flying = require "modules_example.flying"
+```
+
+모듈이 데이터와 모듈 코드 전부를 포함한 테이블을 리턴하면 flying 변수를 통해 테이블을 참조할 수 있습니다. 테이블 이름은 임의로 지어도 상관 없으므로 아래와 같이 작성해도 됩니다.
+
+```lua
+banana = require "modules_example.flying"
+
+function init(self)
+        banana.fly_randomly()
+end
+
+function on_message(self, message_id, message, sender)
+        if message_id == hash("fly_randomly_done") then
+                banana.fly_randomly()
+        end
+end
+```
+
+즉, 동일한 이름을 가진 두 개의 모듈을 사용할 수도 있어서 서로 다른 변수명으로 로컬에 할당하는 것도 가능합니다.
+
+모듈 메커니즘을 사용하여 이제 우리는 이름 충돌을 피하고 공유된 기능을 캡슐화 할 수 있게 되었습니다.
+
