@@ -204,11 +204,11 @@ Android 장치에서 키보드 입력을 받는데 사용되는 방법을 지정
 
 ## OS X
 #### app_icon
-Image file to use as application icon on OS X.
+OS X에서 어플리케이션 아이콘으로 사용할 이미지 파일
 #### infoplist
-If set, use the specified info.plist file when bundling.
+지정하면 앱을 번들로 만들 때 이 info.plist 파일을 사용함
 #### bundle_identifier
-The bundle identifier lets OS X recognize updates to your app. Your bundle ID must be registered with Apple and be unique to your app. You cannot use the same identifier for both iOS and OS X apps.
+번들 식별자는 OS X가 앱의 업데이트를 인식하도록 해줌. 번들 ID는 반드시 고유(unique)해야하며 Apple에 등록되어야 함. iOS와 OS X 앱에서 동일한 식별자를 사용할 수 없음.
 
 ## Windows
 #### app_icon
