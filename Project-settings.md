@@ -213,3 +213,52 @@ OS X에서 어플리케이션 아이콘으로 사용할 이미지 파일
 ## Windows
 #### app_icon
 Windows에서 어플리케이션 아이콘으로 사용할 이미지 파일
+
+## HTML5
+#### set_custom_heap_size
+설정하면 Emscripten이 어플리케이션 힙(heap)을 **custom_heap_size** 만큼의 바이트 수 만큼 할당함
+#### custom_heap_size
+**set_custom_heap_size**이 체크되어 있을 경우 Emscripten이 사용할 커스텀 힙 사이즈를 설정함. 설정하지 않으면 어플리케이션 힙으로 256MB를 할당함.
+#### include_dev_tool
+어플리케이션에 메모리 사용량을 추적할 수 있는 비주얼 개발 도구를 포함시킴
+#### htmlfile
+번들을 만들때 특정 HTML 템플릿 파일을 사용함
+#### cssfile
+번들을 만들때 특정 CSS 파일을 사용함
+#### splash_image
+번들을 만들고 시작할 때 특정 스플래쉬 이미지를 사용함
+#### archive_location_prefix
+게임 컨텐츠는 실행시 엔진에 의해 요구되는 압축 데이터 파일로 분할됨. 이 설정을 사용해서 데이터의 위치를 지정할 수 있음, 기본값은 archive
+#### archive_location_suffix
+압축 파일에 추가할 접미사. CDN에서 non-cache를 강제할 경우 유용함 (예를 들어 ?version2 를 붙이는 것 처럼)
+
+## Particle FX
+#### max_emitter_count
+동시에 존재할 수 있는 emitters 최대 수, 기본값 64
+#### max_particle_count
+동시에 존재할 수 있는 파티클 최대 수, 기본값 1024
+
+## Facebook
+#### appid (hidden setting)
+Facebook에서 발행한 application id
+
+## IAP
+#### auto_finish_transactions
+체크하면 자동으로 iap 트랜잭션을 완료함. 체크하지 않으면 트랜잭션 성공 후에 iap.finish()를 명시적으로 호출해야 함, 기본값 체크됨
+
+## Network
+#### http_timeout
+HTTP 타임아웃(초). 기본값은 0이며 타임아웃을 비활성화 함
+
+## Library
+#### include_dirs
+공백값(space)으로 구분되는 디렉토리 목록. 라이브러리 공유를 통해 프로젝트를 공유할 수 있음.
+
+## Script
+#### shared_state
+체크하면 모든 스크립트 유형간에 단일 LUA state를 공유함, 기본값 체크됨
+
+## Tracking
+#### app_id
+프로젝트의 고유한 tracking ID. 프로젝트 tracking ID는 프로젝트 대쉬보드에서 찾을 수 있음
+
