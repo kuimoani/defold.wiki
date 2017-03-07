@@ -82,3 +82,18 @@ dbg.start("192.168.5.101")
 ```
 
 또한 이 기능은 8172 포트를 통해 TCP 연결되므로 방화벽 등의 소프트웨어가 원격 장치와의 연결을 막고 있지 않은지 체크하는 것이 중요합니다. 그렇지 않으면 어플리케이션이 디버깅 서버에 연결하려고 시도할 때 중단될 수 있습니다.
+
+### Other recommended ZeroBrane setting
+디버깅 하는 동안 ZeroBrane이 자동으로 Lua 스크립트 파일을 열도록 할 수도 있습니다. 이 기능은 수동으로 파일을 열지 않아도 다른 소스 파일의 함수 정보를 단계적으로 열 수 있습니다.
+
+우선 에디터의 configuration 파일을 열어서 사용자용 버전으로 수정해야 합니다.
+
+1. **Edit ▸ Preferences ▸ Settings: User** 메뉴 선택
+2. configuration 파일에 아래 항목을 추가함
+	```
+	- 디버깅하는 동안 요구되는 파일을 자동으로 염
+	editor.autoactivate = true
+	```
+3. ZeroBrane을 재시작
+
+![Other recommended settings](http://www.defold.com/static/images/debugging/otherrecommended.png)
