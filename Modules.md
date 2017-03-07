@@ -216,7 +216,6 @@ end
 ## Best practices
 
 ### Naming conventions
-There are many different ways to define the module table, but we recommend using the standard of naming the table containing the public functions and values **M** (See http://lua-users.org/wiki/ModuleDefinition). The use of the name **M** helps, since it prevents mistakes like accidentally shadowing the module table by a function argument with the same name.
 모듈 테이블을 정의하는 방법은 여러 가지가 있지만, public 함수나 값이 포함된 테이블의 표준 이름으로 **M** (http://lua-users.org/wiki/ModuleDefinition 참고)을 사용하는 것을 추천합니다. **M** 이름을 사용하는 것은 동일한 이름의 함수로 모듈 테이블을 따라해 버리는 실수 따위를 방지하는데 도움이 됩니다.
 
 ```lua
