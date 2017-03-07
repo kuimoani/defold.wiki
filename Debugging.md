@@ -130,3 +130,25 @@ end
 프로파일러는 어플리케이션이 실행중일 때 실시간 정보를 표시합니다.
 
 ![Visual profiler](http://www.defold.com/static/images/debugging/debugging_profiling.png)
+
+## Web profiler
+게임이 실행되는 동안, 자세한 프로파일링 정보를 제공하는 웹기반 프로파일러에도 접속 할 수 있습니다. 이 기능은 데이터 지점들을 샘플링하여 더 자세히 분석할 수 있게 해 줍니다.
+
+프로파일러에 접속하기 위해서는:
+
+1. 대상 장치(target device)에서 게임을 시작함
+2. 웹브라우저를 열어 http://<장치의 IP address>:8002 로 접속함
+
+게임이 데스크탑 컴퓨터에서 실행중이라면, http://localhost:8002 주소로 프로파일러에 접속 할 수 있습니다. 대상 장치의 IP 주소는 **Project ▸ Target** 메뉴에서도 찾을 수 있습니다.
+
+![Web profiler](http://www.defold.com/static/images/debugging/webprofiler_page.png)
+
+이 프로파일러는 4개의 섹션으로 나누어져 있으며 현재 샘플 데이터의 4가지 뷰로 각각 다르게 보여줍니다. 샘플 데이터를 업데이트 하려면, 상단에 **Capture** 버튼을 누르면 됩니다.
+
+### Frames overview
+프레임 오버뷰는 현재 샘플링된 20 프레임을 나란히 표시합니다. 각 바(bar)의 높이는 프레임에 소요된 시간을 나타냅니다. 왼쪽의 숫자는 현재 샘플 데이터의 한 프레임에서 보낸 최대 시간을 나타냅니다.
+
+![Frames overview](http://www.defold.com/static/images/debugging/webprofiler_frames_overview.png)
+
+아래의 프레임 오버뷰는 프레임 데이터를 자세하게 보여줍니다. 오버뷰의 프레임 바를 클릭해서 데이터뷰에서 특정 프레임의 데이터를 나타낼 수 있습니다. 또한 클릭된 프레임 데이터의 프레임 타임차트(timechart)도 페이지 하단에 보여줍니다.
+
