@@ -44,3 +44,34 @@ List of devices attached
 
 ![Enable USB debugging](http://www.defold.com/static/images/android/usb_debugging.png)
 
+## development dmengine 설치하고 실행하기
+Defold 엔진의 stand-alone 버전은 준비된 **.apk** 파일을 무선으로 장치에 설치하고 반복적인 개발을 가능하게 해 줍니다.
+
+* http://d.defold.com에 방문해서 Defold downloads 항목을 찾습니다.
+* 다운로드할 버전을 클릭해서 사용 가능한 엔진 빌드 목록을 펼칩니다.
+* Android 플랫폼(Armv7)의 디버그 활성 빌드(debug enabled build)를 위해 "engine/armv7-android/dmengine.apk"를 선택합니다.
+
+![Download dmengine](http://www.defold.com/static/images/android/download_dmengine.png)
+
+이 파일을 다운로드 한 후, **.apk**가 있는 위치에서 아래의 adb 명령을 실행합니다.
+
+```
+$ adb install dmengine.apk
+4445 KB/s (8706017 bytes in 1.912s)
+	pkg: /data/local/tmp/dmengine.apk
+Success
+```
+
+이제 개발용 "dmengine" 앱이 기기에 설치 되었습니다.
+
+![dmengine on the device](http://www.defold.com/static/images/android/dmengine_on_device.png)
+
+### Launching the game
+Android 장치에서 게임을 실행하려면, dmengine 앱과 에디터가 동일한 와이파이 네트워크에 연결되어 있어야 합니다.
+
+1. 에디터가 실행중인지 확인합니다.
+2. Android에서 "dmengine" 앱을 실행합니다.
+3. 에디터의 **Project > Targets** 에서 당신의 기기를 선택합니다.
+4. **Project > Build And Launch**를 선택해서 게임을 실행합니다. 게임 컨텐츠가 네트워크를 통해 장치로 스트림 되므로 게임이 시작되는데 시간이 걸릴 수 있습니다.
+
+게임이 실행되는 동안, 평소처럼 [핫 리로드](Debugging#hot-reloading)을 사용할 수 있습니다.
