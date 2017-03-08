@@ -26,4 +26,27 @@ editor preferences에서 텍스쳐 프로파일 사용 여부를 켜고 끌 수 
 
 ![Texture profiles preferences](http://www.defold.com/static/images/texture_profiles/texture_profiles_preferences.png)
 
+## Paths
+텍스쳐 프로파일 파일의  **path_settings** 섹션은 경로 정규 표현식(path regular expressions)과 경로와 일치하는 리소스를 처리할 때 사용하는 **profile**의 이름을 포함하고 있습니다. 이 경로 정규 표현식은 "Ant Glob" 패턴 (자세한 것은  http://ant.apache.org/manual/dirtasks.html#patterns 참고)으로 표현됩니다. 패턴은 아래 처럼 와일드 카드(\*)를 사용해 표현될 수 있습니다.
+
+#### \*
+0개 이상의 문자와 일치합니다. 예를 들어 "sprite\*.png" 는 "sprite1.png", "sprite.png", "sprite_with_a_long_name.png" 파일들과 일치합니다.
+#### ?
+한 개의 문자와 일치합니다. 예를 들어 "sprite?.png"는 "sprite1.png", "spriteA.png" 와 일치하지만 "sprite.png" 또는 "sprite_with_a_long_name.png"와는 일치하지 않습니다.
+#### '\*\*'
+완전한 디렉토리 트리, 혹은 디렉토리의 이름으로 사용될 때 0개 이상의 디렉토리와 일치합니다. 예를 들어 "/gui/\*\*"는 "/gui" 디렉토리의 모든 하위디렉토리 및 모든 파일들과 일치합니다.
+
+![Paths](http://www.defold.com/static/images/texture_profiles/texture_profiles_paths.png)
+
+이 예제는 두 개의 경로 패턴(path patterns)과 해당 프로파일을 포함하고 있습니다.
+
+#### "/gui/\*\*/\*.atlas"
+"/gui" 디렉토리와 모든 하위 디렉터리의 모든 **.atlas** 파일들이 "gui_atlas" 프로파일로 처리됩니다.
+#### "/\*\*/\*.atlas"
+프로젝트 내의 어디서든지 모든 **.atlas** 파일들이  "atlas" 프로파일로 처리됩니다.
+
+일치 작업은 위에서 아래 순서로 동작하기 때문에, 더 일반적인 경로를 뒷쪽에 배치하는 것이 좋습니다.  첫번째로 일치하는 리소스 경로가 사용된 후에는 먼저 사용된 매칭을 재정의 하지 않습니다. 만약 경로가 반대 순서가 된다면, 모든 아틀라스는 "atlas" 프로파일로 처리되며, "/gui" 디렉토리 내의 파일들도 처리됩니다.
+
+프로파일 파일에서 어떤 경로로든 일치하지 않는 텍스쳐 리소스는 컴파일되어 거의 2배 가까이 스케일되며 그렇지 않으면 원래대로 남게 됩니다.
+
 
