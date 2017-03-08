@@ -25,3 +25,52 @@ Apple은 당신을 개발자로 식별하는 암호화된 인증서를 발행합
 Defold에서 게임이나 앱에 서명할 때에는 유효한 인증서와 유효한 프로비져닝 프로파일이 필요합니다.
 
 > Member Center 홈페이지에서 할 수 있는 일 중에 일부는 XCode 개발환경 내에서도 수행할 수 있습니다.
+
+## Device UDID
+iOS 장치의 UDID는 와이파이나 케이블로 컴퓨터에 연결해서 알아낼 수 있습니다. iTunes 를 열어서 장치 아이콘을 클릭하고 당신의 장치를 선택하세요.
+
+![iTunes devices](http://www.defold.com/static/images/ios/itunes_devices.png)
+
+**Summary** 페이지에서 **Serial Number** 를 찾습니다.
+
+![Device UDID step 1](http://www.defold.com/static/images/ios/udid.png)
+
+**Serial Number**를 클릭해서 이 필드를 **UDID**로 변경합니다. 반복적으로 클릭하면 이 장치에 대한 여러 정보들이 표시되므로 **UDID**가 나올 때 까지 계속 클릭해도 됩니다. 긴 UDID 문자열을 마우스 오른쪽 클릭해서 **Copy** 를 눌러 식별자를 클립보드로 복사합니다. 그러면 Apple’s Developer Member Center에서 장치를 등록할 때 UDID 필드에 쉽게 붙여넣기 할 수 있습니다.
+
+![Device UDID step 2](http://www.defold.com/static/images/ios/udid_2.png)
+
+## Signing the Defold development app
+development app은 와이파이를 통해 컨텐츠를 설치할 수 있는 아주 편리한 버전입니다. 장치에 development app을 설치하고 앱을 시작한 다음 에디터에서 해당 장치를 빌드 대상으로 선택합니다.
+
+현재, 최소한 팀원 한 명은 OS X를 실행하고 다른 팀 멤버를 위해 development app를 서명하려고 Apple Developer에 등록할 필요가 있습니다. 우리는 이 사람을 서명인(signer)이라고 부르도록 하겠습니다.
+
+* 서명인의 컴퓨터에 설치된 인증서가 있어야 합니다.
+* 서명인의 컴퓨터에 모바일 프로비져닝 프로파일이 있어야 합니다.
+* 서명인은 다른 멤버들로부터 UDID를 수집하고 모바일 프로비져닝 프로파일에 추가해야 합니다.
+
+서명된 development app을 Defold Dashboard에 업로드 하려면, 아래 단계가 필요합니다.
+
+1. 에디터에서, **Project > Sign App…​** 선택
+2. 당신의 code signing identity 선택
+3. 당신의 mobile provisioning 파일 찾기
+4. **Sign and upload** 버튼 누르기
+
+![Signing the app](http://www.defold.com/static/images/ios/sign.png)
+
+Defold dev app은 Dashboard의 프로젝트 페이지로 업로드 됩니다. 각 프로젝트 멤버는 다음 작업을 할 수 있습니다.
+
+1. iOS 장치에서 Dashboard를 탐색
+2. 프로젝트의 목록에서 프로젝트 페이지를 염
+3. **Members** 섹션 아래에 있는 **Install the Defold App** 링크를 클릭함
+
+이 비디오는 전체 프로세스를 보여줍니다.
+https://www.youtube.com/watch?v=T_igYdHubqA
+
+### Launching the game
+iOS 장치에서 게임을 실행하려면 Defold dev app과 에디터가 같은 와이파이 네트워크상에서 연결 가능해야 합니다.
+
+1. 에디터가 실행중인지 확인하기
+2. iOS 장치에서 Defold dev app 실행하기
+3. 에디터에서  **Project > Targets** 에 있는 당신의 장치 선택
+4. 게임을 실행하기 위해 **Project > Build And Launch** 선택하기. 게임 컨텐츠가 네트워크를 통해서 장치로 스트림 되므로 게임이 시작되는데 시간이 걸릴 수 있음.
+5. 게임이 실행되는 동안, 평소처럼 핫 리로드도 할 수 있음
