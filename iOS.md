@@ -74,3 +74,24 @@ iOS 장치에서 게임을 실행하려면 Defold dev app과 에디터가 같은
 3. 에디터에서  **Project > Targets** 에 있는 당신의 장치 선택
 4. 게임을 실행하기 위해 **Project > Build And Launch** 선택하기. 게임 컨텐츠가 네트워크를 통해서 장치로 스트림 되므로 게임이 시작되는데 시간이 걸릴 수 있음.
 5. 게임이 실행되는 동안, 평소처럼 [핫 리로드(hot-reload)](Debugging#hot-reloading)도 할 수 있음
+
+## Creating an iOS application bundle
+에디터에서 게임용 독립 어플리케이션 번들(stand alone application bundle)도 쉽게 생성할 수 있습니다. 메뉴에서 **Project > Bundle…​ > iOS Application…​** 를 선택하기만 하면 됩니다.
+
+![Signing iOS bundle](http://www.defold.com/static/images/ios/sign_bundle.png)
+
+당신의 code signing identity를 선택하고 당신의 mobile provisioning 파일을 탐색합니다. **Package** 버튼을 누르면 컴퓨터에서 번들이 생성될 위치를 지정하라는 창이 뜹니다.
+
+![ipa iOS application bundle](http://www.defold.com/static/images/ios/ipa_file.png)
+
+에디터는 iOS 어플리케이션 번들로  **.ipa** 파일을 생성합니다. 이 파일은 iTunes로 드래그-앤-드롭 해서 다음 동기화 중에 당신의 장치에 설치하게 됩니다. "game.project" 프로젝트 설정 파일에서 실행 스크린 이미지나 앱에서 사용할 아이콘 등을 지정할 수도 있습니다.
+
+## Troubleshooting
+### 어플리케이션을 다운로드 할 수 없을 경우
+서명인(signer)이 앱을 서명하는데 사용되는 mobile provisioning에 UDID를 제대로 추가했는지 확인합니다.
+
+### 내 장치가 Targets 메뉴에 나타나지 않을 경우
+당신의 장치가 컴퓨터와 동일한 와이파이 네트워크에 연결되어 있는지 확인합니다.
+
+### 버전이 맞지 않는다(mis-matching versions)는 메세지로 게임이 시작되지 않는 경우
+이 문제는 에디터를 최신 버전으로 업그레이드 했을 때 발생합니다. **Sign and Upload**를 다시 해서 현재 엔진 버전에서 새 dev app을 생성해야 합니다. 당신의 기기의 dashboard에서 다시 앱을 다운로드 하세요.
