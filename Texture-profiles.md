@@ -74,3 +74,20 @@ editor preferences에서 텍스쳐 프로파일 사용 여부를 켜고 끌 수 
 텍스쳐는 다양한 채널과 비트 깊이(bit depths)로 **손실(lossy)** 압축 또는 비압축 데이터로 처리될 수 있습니다. 고정된 압축은 이미지의 내용물과는 관계 없이 결과 이미지가 고정된 사이즈가 된다는 것을 의미하며, 압축하는 동안의 품질 손실은 원본 텍스쳐의 내용에 따라 달라진다는 뜻입니다.
 
 현재는 아래와 같은 손실 압축 포멧을 지원하고 있습니다.
+
+#### PVRTC
+텍스쳐는 블록 단위로 압축됩니다. 4비트 모드(4BPP)에서는 4x4 픽셀을 하나의 블록으로 가집니다. 2비트 모드(2BPP)에서는 8x4 픽셀을 하나의 블록으로 가집니다. 한 블록은 항상 64 비트(8 바이트)의 메모리 공간을 가집니다. 이 포멧은 iPhone, iPod Touch, iPad의 모든 세대에서 사용되고 있습니다. (PowerVR GPU를 사용하는 특정 Android 장치도 이 형식을 지원함) Defold는 이 포멧에서 "V1" 접미사로 표시된 PVRTC1 포멧을 지원합니다.
+
+#### ETC
+Ericsson Texture Compression. 4x4 픽셀 그룹은 단일 64비트 word 형식으로 압축됩니다. 4x4 그룹은 절반으로 나뉘며 각각의 절반에는 한 개의 기본 색상이 할당됩니다. 그리고 나서 각 픽셀은 절반의 기본 색상으로부터 4개의 오프셋 값들 중 하나로 인코딩됩니다. Android는 2.2 버전(Froyo) 이후 부터 ETC1을 지원하며 Defold는 ETC1 압축 텍스쳐를 지원합니다.
+
+| Format | Compression | Color | Note |
+| :------------ | :------------ | :------------ | :------------ |
+| TEXTURE_FORMAT_LUMINANCE | none  | One channel gray-scale, no alpha | RGB 채널이 하나로 곱해짐. Alpha는 버려짐 |
+| TEXTURE_FORMAT_RGB | none | 3 channel color | Alpha는 버려짐 |
+| TEXTURE_FORMAT_RGBA | none | 3 channel color and full alpha | - |
+| TEXTURE_FORMAT_RGB_PVRTC2BPPV1 | 1:16 fixed | No alpha | 정사각형 이미지 필요. 정사각형이 아닌 이미지는 리사이징 됨 |
+| TEXTURE_FORMAT_RGB_PVRTC4BPPV1 | 1:8 fixed | No alpha | 정사각형 이미지 필요. 정사각형이 아닌 이미지는 리사이징 됨 |
+| TEXTURE_FORMAT_RGBA_PVRTC2BPPV1 | 1:16 fixed | Pre-multiplied alpha | 정사각형 이미지 필요. 정사각형이 아닌 이미지는 리사이징 됨 |
+| TEXTURE_FORMAT_RGBA_PVRTC4BPPV1 | 1:8 fixed | Pre-multiplied alpha | 정사각형 이미지 필요. 정사각형이 아닌 이미지는 리사이징 됨 |
+| TEXTURE_FORMAT_RGB_ETC1 | 1:6 fixed | No alpha | - |
