@@ -98,3 +98,88 @@ DOM 요소의 id를 받아서 캔버스의 비율에 맞게 "width"와 "height" 
 > 이 메소드들은 모듈 스크립트가 다 로드되기 전까지는 사용할 수 없습니다. 사용 예제는 기본으로 생성된 HTML 파일을 참고하시기 바랍니다.
 
 > 스플래시 스크린 개발에 중점을 둘 경우, 로딩과 실행에 관련된 코드들을 주석처리 해서 프로세스 속도를 높일 수 있습니다.
+
+### Tokens
+HTML5 어플리케이션을 생성할 때, HTML과 CSS 파일들은 특정 토큰을 프로젝트 설정에 의존하는 값으로 교체할 수 있는 컴파일러를 통해 전달됩니다. 이 토큰은 문자 시퀀스를 이스케이프 해야하는지 말아야 하는지에 따라 항상 이중 혹은 삼중 중괄호(‘{ }‘)로 묶습니다. 이 기능은 프로젝트 설정을 자주 변경하거나 다른 프로젝트에서 메터리얼을 재사용 하려는 경우에 유용합니다.
+
+HTML이나 CSS 컨텐츠에 따라, 아래 토큰들이 모두 지원됩니다.
+
+#### DEFOLD_DISPLAY_WIDTH
+(HTML 또는 CSS) 프로젝트 설정에 지정된 값을 display width에 씁니다.
+```
+function doSomething() {
+var x = ;
+// ...
+}
+```
+
+#### DEFOLD_DISPLAY_HEIGHT
+(HTML 또는 CSS) 프로젝트 설정에 지정된 값을 display height에 씁니다.
+```
+function doSomething() {
+var y = ;
+}
+```
+
+#### DEFOLD_SPLASH_IMAGE
+(HTML 또는 CSS) 스플래시 이미지 파일의 파일명을 씁니다.
+```
+&lt;image class="splashImage" src=""&gt;&lt;/image&gt;
+```
+
+아래 토큰들은 HTML 파일을 처리할 때에만 지원됩니다.
+
+#### DEFOLD_APP_TITLE
+(HTML) 프로젝트의 타이틀에 기반한 문자열을 생성합니다.
+```
+&lt;head&gt;
+&lt;title&gt;&gt;/title&gt;
+&lt;/head&gt;
+```
+
+#### DEFOLD_JS
+(HTML) 메인 어플리케이션의 자바스크립트 파일 이름과 일치됩니다.
+
+#### DEFOLD_MODULE_JS
+(HTML) 부트스트랩 자바스크립트 파일 이름과 일치됩니다. 이 파일은 어플리케이션 에셋을 로드하고 스플래시 이미지의 활동을 조정합니다.
+```
+&lt;script type='text/javascript' src=""&gt;&lt;/script&gt;
+```
+
+#### DEFOLD_CSS
+(HTML) 프로젝트 설정에 지정된 기본 또는 템플릿을 익스포트하는 동안 출력되는 CSS 파일의 파일명입니다.
+```
+&lt;head&gt;
+&lt;link rel="stylesheet" type="text/css" href=""&gt;&lt;/style&gt;
+&lt;/head&gt;
+```
+
+#### DEFOLD_DEV_HEAD
+(HTML) 프로젝트 설정에 따라 HTML 문서의 <head>섹션에서 사용되는 커스텀 HTML 조각을 생성합니다. 이 문자 시퀀스를 이스케이프 하면 안되기 때문에 3중 중괄호(triple braces)를 사용해야 합니다.
+
+```
+&lt;head&gt;
+DEFOLD_DEV_HEAD
+&lt;/head&gt;
+```
+
+#### DEFOLD_DEV_INLINE
+(HTML) 프로젝트 설정에 따라 HTML 문서의 <body>섹션에서 사용되는 커스텀 HTML 조각을 생성합니다.
+```
+DEFOLD_DEV_INLINE
+&lt;script type="text/javascript" src="//connect.facebook.net/en_US/sdk.js"&gt;&lt;/script&gt;
+&lt;!-- etc. --&gt;
+```
+
+> 이 인라인 블록(inline block)은 메인 어플리케이션 스크립트를 로드하기 전에 있어야 합니다. HTML 태그가 포함되어 있기 때문에 이 매크로는 문자 시퀀스가 이스케이프 되지 않도록 3중 중괄호를 써야 합니다.
+
+#### DEFOLD_JS_INIT
+(HTML) 이 태그는 일단 처리되면 Defold 어플리케이션을 로드하기 위한 코드를 추가합니다. 이를 위해선 development options을 활성화 해야 하며, 관계된 모듈들의 초기화를 수행해야 합니다.
+```
+DEFOLD_DEV_INLINE
+&lt;script type="text/javascript" src="//connect.facebook.net/en_US/sdk.js"&gt;&lt;/script&gt;
+DEFOLD_JS_INIT
+```
+
+> 만약 Facebook SDK 를 사용하려 한다면 이 태그를 로드하기 위해 "DEFOLD_JS_INIT" 태그 앞에 있어야 합니다. 또한 이 매크로는 HTML 태그가 포함되어 있으므로 이스케이프 하지 않기 위해 3중 중괄호로 둘러 싸야 합니다.
+
