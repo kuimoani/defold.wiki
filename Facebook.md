@@ -61,3 +61,85 @@ $ cat certificate.pem | openssl x509 -outform der | openssl sha1 -binary | opens
 (서명 파일을 생성하는 자세한 방법은 Android 매뉴얼의 [Creating certificates and keys](android#Creating-certificates-and-keys)에서 참고 바랍니다.)
 
 ![Android settings](http://www.defold.com/static/images/facebook/settings_android.png)
+
+## Facebook Canvas
+HTML5 게임의 경우에는 작업과정이 약간 다릅니다. Facebook은 어딘가로부터 게임 컨텐츠를 액세스 할 수 있게 해야합니다. 여기 두 가지 옵션이 있습니다.
+
+![Facebook Canvas settings](http://www.defold.com/static/images/facebook/settings_canvas.png)
+
+1. Facebook의 **Simple Application Hosting** 를 사용합니다. **Yes**를 클릭해서 페이스북이 관리하는 호스팅을 선택합니다. **uploaded assets** 를 선택해서 hosted asset manager를 엽니다.
+![Simple hosting](http://www.defold.com/static/images/facebook/simple_hosting.png)
+"HTML5 Bundle"을 선택합니다:
+![HTML5 bundle](http://www.defold.com/static/images/facebook/html5_bundle.png)
+HTML5 bundle을 .7z 또는 .zip 으로 압축해서 Facebook에 업로드 합니다. **Push to production** 를 클릭해서 게임 서비스를 시작합니다.
+
+2. Facebook 호스팅의 대안으로는 HTTPS 를 통해 게임을 서비스하는 특정 서버로 HTML5 bundle 을 업로드 하는 방법이 있습니다. **Secure Canvas URL**를 게임의 URL로 설정합니다.
+
+이제, **Canvas Page**로 제공된 Facebook URL 을 통하여 게임이 작동하게 됩니다.
+
+## Testing the setup
+다음의 기본적인 테스트를 사용하여 올바르게 설정되었는지 확인할 수 있습니다.
+
+1. 새 게임 오브젝트를 만들어 새 스크립트 컴포넌트를 추가함
+2. 스크립트 파일에 아래 코드를 입력함
+
+```lua
+local function get_me_callback(self, id, response)
+    -- response 테이블은 모든 응답 데이터를 포함하고 있음
+    pprint(response)
+end
+
+local function fb_login(self, data)
+    if data.status == facebook.STATE_OPEN then
+        -- 로그인에 성공하면 HTTP graph API를 통해 "me" 데이터를 읽어보자
+        local token = facebook.access_token()
+        local url = "https://graph.facebook.com/me/?access_token=" .. token
+        http.request(url, "GET", get_me_callback)
+    elseif data.status == facebook.STATE_CLOSED_LOGIN_FAILED then
+        -- 로그인 실패시 뭔가 처리하자...
+    end
+    if data.error then
+        -- 에러 발생
+    else
+        -- 에러 없음
+    end
+end
+
+function init(self)
+    -- 읽기 권한으로 로그인하기
+    local permissions = { "public_profile", "email" }
+    facebook.login_with_read_permissions(permissions, fb_login)
+end
+```
+
+이 간단한 테스트를 실행하면 콘솔창에 아래와 같은 내용이 표시됩니다.
+
+```
+DEBUG:SCRIPT:
+{
+  status = 200,
+  headers = {
+    connection = keep-alive,
+    date = Fri, 04 Nov 2016 13:54:33 GMT,
+    etag = "0725a4f703fe6af27da183cfec0bb22637e331e0",
+    access-control-allow-origin = *,
+    content-length = 53,
+    expires = Sat, 01 Jan 2000 00:00:00 GMT,
+    content-type = text/javascript; charset=UTF-8,
+    x-fb-debug = Pr1qUssb8Xa3x3r1t913hHMdefh69DSYYV5vcxeOB7O33mcfShIw+r7BoLpn147I2wzLF2CZRTpnR3/VYOtFpA==,
+    facebook-api-version = v2.5,
+    cache-control = private, no-cache, no-store, must-revalidate,
+    pragma = no-cache,
+    x-fb-trace-id = F03S5dtsdaS,
+    x-fb-rev = 2664414,
+  }
+  response = {"name":"Max de Fold ","id":"14159265358979323"},
+}
+```
+
+* 전체 Defold Facebook API 는 [Facebook reference documentation](http://www.defold.com/ref/facebook) 에 문서화 되어 있습니다.
+* Facebook Graph API 는 https://developers.facebook.com/docs/graph-api 에 문서화 되어 있습니다.
+
+## Development caveats
+개발중에는 dev application으로 사용하는 것이 매우 편리합니다. 불행히도 Facebook API는 번들링 된 "Info.plist" 파일이 구성되어야 하는 방법에 따라 dev 앱에서 아직 동작하지 않습니다. 하지만 모든 디버그 번들은 dev 앱으로 동작하므로, 다른 해결책으로는 적절한 Facebook 프로젝트 설정으로 게임을 빌드하고, 장치에 넣고, 실행중인 게임에 연결하고, 평상시 처럼 데이터를 에디터에서 스트림하면 됩니다.
+
