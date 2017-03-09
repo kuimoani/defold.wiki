@@ -46,3 +46,18 @@ Facebook 연동 개발을 하려면 Facebook developer에 가입해야 합니다
 
 ![Select platform](http://www.defold.com/static/images/facebook/select_platform.png)
 
+## iOS
+iOS의 경우 "game.project"에 설정한 **bundle_identifier** 를 Bundle ID에 지정해야 합니다.
+
+![iOS settings](http://www.defold.com/static/images/facebook/settings_ios.png)
+
+## Android
+Android의 경우 **Google Play Package Name**에 "game.project"에서 설정한 **package** 식별자를 지정해야 합니다.  또한 인증서의 해쉬값을 생성해서 **Key Hashes** 필드에 입력해야 합니다. openssl 을 사용하여  "certificate.pem"에서 해쉬를 생성할 수 있습니다.
+
+```
+$ cat certificate.pem | openssl x509 -outform der | openssl sha1 -binary | openssl base64
+```
+
+(서명 파일을 생성하는 자세한 방법은 Android 매뉴얼의 [Creating certificates and keys](android#Creating-certificates-and-keys)에서 참고 바랍니다.)
+
+![Android settings](http://www.defold.com/static/images/facebook/settings_android.png)
