@@ -28,7 +28,24 @@ Google Play는 결제가 환불 되었는지 응답합니다.
 #### android.test.item_unavailable
 Google Play는 구매중인 아이템이 사용자의 어플리케이션 제품 목록에 없을 경우 응답합니다.
 
+## Setting up your app for purchases/billing
+iOS 와 Android 의 구매 절차는 비슷합니다.
 
+1. Apple 이나 Google Play 의 개발자로 등록되었는지 확인합니다.
+
+2. 대상 디바이스(target device)에서 동작하도록 프로젝트를 설정합니다. [iOS development](http://www.defold.com/manuals/ios) 그리고 [Android development](http://www.defold.com/manuals/android) 가이드를 참고하세요.
+
+3. 테스트용 앱을 설정합니다:
+	* Android는 [Google Play Developer Console](https://play.google.com/apps/publish/) 에서 할 수 있습니다.
+	* iOS는 [iTunes Connect](https://itunesconnect.apple.com/) 에서 할 수 있습니다. App ID (https://developer.apple.com 의 "Member Center"에서 만들었던) 에서 "In-App Purchase" 가 활성화 되어있는지 확인하십시오.
+![iTunes Connect and Google Play Dev Console](http://www.defold.com/static/images/iap/itunes_connect_google_play.png)
+
+4. Google Play의 경우, 알파 **.apk** 파일을 업로드하고 게시(publish)해야 합니다. iTunes Connect의 경우에는 어플리케이션이 App Review 승인을 받을 때 까지는 바이너리를 업로드 하지 마십시오. iTunes Connect에 업로드 했는데 제대로 동작하지 않는다면 Apple이 이를 리젝(reject)할 수도 있습니다.
+
+5. 앱을 위한 프로덕트를 생성합니다.
+![iTunes Products](http://www.defold.com/static/images/iap/itunes_products.png)
+--
+![Google Play Products](http://www.defold.com/static/images/iap/google_play_products.png)
 
 
 
