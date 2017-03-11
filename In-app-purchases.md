@@ -47,5 +47,13 @@ iOS 와 Android 의 구매 절차는 비슷합니다.
 --
 ![Google Play Products](http://www.defold.com/static/images/iap/google_play_products.png)
 
+6. 테스트 사용자를 추가합니다.
+	*  iTunes Connect 페이지의 **Users and Roles**에서는 샌드박스 환경에서 결제를 테스트할 수 있는 사용자를 추가할 수 있습니다. Developer 인증서를 앱에 서명하고 테스트 장치의 Appstore에서 샌드박스 계정을 사용해야 합니다.
+
+	* Google Play Developer Console 에서는 **Settings > Account Details** 에서 License Testing 섹션에 사용자 이메일을 추가할 수 있습니다. 이메일은 쉼표(,)로 구분해 여러 이메일을 추가할 수 있으며, 이 사용자들은 실제 돈을 결제하지 않고 구매 절차를 테스트 할 수 있습니다.
+
+	* 또한 Google Play 에서는 Google Group 을 설정해서 Alpha와 Beta 스토어에서 앱을 다운로드 할 수 있게 테스터 그룹을 관리할 수도 있습니다. **Alpha Testing** 탭을 클릭하고 **Manage list of testers**를 눌러서 Alpha 테스터로 Google Group을 추가한 후 나타나는 링크를 공유하면 됩니다.
+
+![Alpha testers](http://www.defold.com/static/images/iap/alpha_testers.png)
 
 
