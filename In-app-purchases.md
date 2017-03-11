@@ -72,6 +72,75 @@ Facebook에서의 절차:
 
 6. [Defining products](https://developers.facebook.com/docs/payments/implementation-guide/defining-products/) 에서 프로덕트 앱을 생성합니다.
 
+## Asynchronous transactions
+IAP API는 비동기 방식입니다. 즉 프로그램이 서버로 각 요청을 보낸 후에도 프로그램을 중단하지 않은 채로 응답을 기다리는 것을 말합니다. 대신 프로그램은 정상적으로 동작하며 응답이 도착하면 이 응답 데이터에 반응하는 콜백 함수(callback function)가 호출(invoke)됩니다.
+
+사용가능한 모든 제품 목록을 가져오려면 아래와 같이 할 수 있습니다.
+
+```lua
+local COINS_ID = "com.defold.examples.coins"
+local LOGO_ID = "com.defold.examples.logo"
+
+local function product_list(self, products, error)
+	if error == nil then
+		for i,p in pairs(products) do
+			print(p.ident)
+			print(p.title)
+			print(p.description)
+			print(p.currency_code)
+			print(p.price_string)
+		end
+	else
+		print(error.error)
+	end
+end
+
+function init(self)
+	-- Initiate a fetch of products
+	iap.list({ COINS_ID, LOGO_ID }, product_list)
+end
+```
+
+실제 트랜잭션을 수행하려면, 먼저 트랜잭션 결과를 수신하는 함수를 등록하고 적당한 때에 이 함수를 호출하면 됩니다.
+
+```lua
+    local function iap_listener(self, transaction, error)
+	    if error == nil then
+            if transaction.state == iap.TRANS_STATE_PURCHASING then
+                print("Purchasing...")
+            elseif transaction.state == iap.TRANS_STATE_PURCHASED then
+                print("Purchased!")
+            elseif transaction.state == iap.TRANS_STATE_UNVERIFIED then
+                print("Unverified!")
+            elseif transaction.state == iap.TRANS_STATE_FAILED then
+                print("Failed!")
+            elseif transaction.state == iap.TRANS_STATE_RESTORED then
+                print("Restored")
+            end
+        else
+            print(error.error)
+        end
+    end
+
+    function on_message(self, message_id, message, sender)
+
+        ...
+    	-- IAP 트래잭션을 수신하는 함수를 등록하기
+        iap.set_listener(iap_listener)
+        -- 코인 구매 초기화하기
+        iap.buy(COINS_ID)
+        ...
+
+    end
+```
+
+장치의 운영체제는 사용자가 구매를 할 수 있는 팝업창을 자동으로 띄워줍니다. 이 인터페이스는 테스트/샌드박스 환경에서 실행중인지 여부를 보여줍니다.
+
+![Confirm purchase](http://www.defold.com/static/images/iap/ios_confirm_purchase.png)
+
+![Android purchase](http://www.defold.com/static/images/iap/android_purchase.png)
+
+![Confirm purchase](http://www.defold.com/static/images/iap/ios_purchase_done.png)
 
 
 
