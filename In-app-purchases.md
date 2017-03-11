@@ -56,4 +56,22 @@ iOS 와 Android 의 구매 절차는 비슷합니다.
 
 ![Alpha testers](http://www.defold.com/static/images/iap/alpha_testers.png)
 
+Facebook에서의 절차:
+
+1. [Facebook developer](https://developers.facebook.com/) 에 등록되어 있는지 확인합니다. Facebook for developers의 "My Apps" 과 "Register as a developer" 단계를 따라 하십시오.
+
+2. Facebook은 폭넓은 결제 기능을 가지고 있으며 동기식(synchronous)과 비동기(asynchronous)식 결제를 지원하는 것을 요구하고 있습니다. 더 많은 정보는 [Payment overview](https://developers.facebook.com/docs/payments/overview) 에서 확인 바랍니다.
+
+3. 앱 호스팅(app hosting)과 콜백 서버(callback server)를 설정합니다:
+	* 프로젝트를 호스팅하는 secure canvas URL을 설정해야 합니다. 자세한 설명은 [Games on Facebook](https://developers.facebook.com/docs/games/gamesonfacebook/hosting) 에서 볼 수 있습니다.
+	* 다음으로 콜백 서버를 설정하기 위해 [Setting up your callback server](https://developers.facebook.com/docs/payments/realtimeupdates#yourcallbackserver) 단계를 수행해 주십시오.
+
+4. [Facebook Developer Dashboard](https://developers.facebook.com/quickstarts/?platform=canvas)에서 캔버스 앱(canvas app)을 설정합니다.
+
+5. 앱 대쉬보드의  "Canvas Payments"에서 테스트 사용자를 추가합니다.
+
+6. [Defining products](https://developers.facebook.com/docs/payments/implementation-guide/defining-products/) 에서 프로덕트 앱을 생성합니다.
+
+
+
 
