@@ -108,3 +108,42 @@ DEBUG:SCRIPT:
 
 어플리케이션 내에서 뱃지 개수(badge count)를 업데이트 하려면, push.set_badge_count() 함수를 사용하시기 바랍니다.
 
+## Android setup
+
+> Google 은 Google Cloud Messaging 에 대한 폭넓은 문서를 가지고 있습니다.  https://developers.google.com/cloud-messaging/gcm 부터 읽어 보시기 바랍니다.
+
+Android에서는 알림을 보내려면 아래와 같은 정보가 필요합니다.
+
+* 어플리케이션에 내장되는 GCM Sender ID
+* Google 서버를 통해 알림 전송을 활성화 하기 위한 Server API Key
+
+이 설정은 매우 간단하며 http://developers.google.com 에서 "Android"를 클릭 후 "Google Cloud Messaging" 항목을 참고하여 시작할 수 있습니다.
+
+![Android getting started](http://www.defold.com/static/images/push/push_android_get_started.png)
+
+페이지 하단에는 "Get a configuration file" 이라는 버튼이 있습니다.
+
+![Android configuration file](http://www.defold.com/static/images/push/push_android_configuration_file.png)
+
+이 버튼을 클릭하고 다음 순서를 따라하면 마지막에 Server API Key 와 Sender ID 를 획득할 수 있습니다.
+
+![Android cloud services info](http://www.defold.com/static/images/push/push_android_cloud_services.png)
+
+Sender ID 를 복사해서 Defold 프로젝트 셋팅의  **gcm_sender_id** 필드에 붙여넣기 합니다.
+
+![Google Cloud Messaging sender ID](http://www.defold.com/static/images/push/push_android_gcm_sender_id.png)
+
+이제 클라이언트의 모든 준비가 끝났습니다. 위의 코드 예제는 Android에서도 잘 동작하므로 이를 실행하고 device token id를 복사해 둡니다.
+
+```
+DEBUG:SCRIPT: APA91bHkcKm0QHAMUCEQ_Dlpq2gzset6vh0cz46kDDV6230C5rFivyWZMCxGXcjxRDKg1PK4z1kWg3xnUVqSDiO_4_RiG8b8HeYJfaoW1ho4ukWYXjq5RE0Sy-JTyrhqRusUP_BxRTcE
+```
+
+이제 우리가 필요한 정보는 모두 얻었습니다. Google의 알림은 Web API 를 통해 전송되므로 **curl** 을 사용하여 테스트 메세지를 전송할 수 있습니다.
+
+```bash
+$ curl  -X POST  -H "Content-type: application/json"  -H 'Authorization: key=SERVER_KEY' -d '{"registration_ids" : ["TOKEN_ID"], "data": {"alert": "Hello"}}' https://android.googleapis.com/gcm/send
+```
+
+**SERVER_KEY** 과 **TOKEN_ID** 를 당신이 받은 키로 바꿔서 실행하세요.
+
