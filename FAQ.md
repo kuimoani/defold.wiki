@@ -22,3 +22,28 @@ Defold는 원래부터 협업 도구와 저장소를 포함한 완전한 서비�
 #### Defold는 누가 만드나요?
 Defold는 Ragnar Svensson 과 Christian Murray에 의해 개발되었습니다. 이들은 2009년에 엔진, 에디터, 서버 개발을 시작하였으며 King은 Defold와 2013년에 파트너쉽을 맺고 2014년에 인수하였습니다. 전체 스토리는 [여기](http://www.defold.com/about-us)를 참고 바랍니다.
 
+#### Defold는 어떤 플랫폼에서 실행되나요?
+에디터, 도구, 엔진 런타임은 아래 플랫폼들을 지원합니다.
+
+|  |  |
+| :------------ | :------------ |
+| macOS/OS X 10.7 Lion | Editor and runtime |
+| Windows Vista | Editor and runtime |
+| Linux (32 bit and 64 bit) | Editor and runtime |
+| iOS 5.1 | Runtime |
+| Android 2.3 (API level 9) | Runtime |
+| HTML5 | Runtime |
+
+#### Defold는 어떤 렌더링 API를 사용하나요?
+Defold는 모든 플랫폼에서 지원되는 그래픽 렌더링을 위해 OpenGL ES 2.0를 사용합니다.
+
+#### Defold로 게임을 개발할 수 있는 대상 플랫폼(target platform)은 어떤게 있을까요?
+한 번의 클릭으로 Windows, Linux, MacOS/OSX 뿐만 아니라 iOS, Android, HTML5 로도 게시할 수 있으며 같은 코드로 6개의 플랫폼을 지원할 수 있습니다.
+
+#### Defold에서 3D 게임도 개발할 수 있나요?
+네! 이 엔진은 3D 기반 엔진입니다. 하지만 도구들은 2D에 맞춰져 있으므로 더 손이 많이 가기는 합니다. 더 나은 3D 지원 기능을 위해 계획중 입니다.
+
+#### Defold에서는 어떤 프로그래밍 언어를 써야 하나요?
+Defold 프로젝트의 모든 어플리케이션과 게임 로직은 스크립트로 제어됩니다. Defold 엔진은 스크립팅을 위해 Lua 언어를 내장하고 있습니다. Lua는 가벼운 동적 언어로서 아주 빠르고 강력합니다. [technology summary](http://www.defold.com/technology)를 참고 바랍니다.
+
+커스텀 메터리얼을 빌드할 때는, OpenGL ES SL 쉐이더 언어를 사용하여 버텍스(vertex)와 프레그먼트(fragment) 쉐이더를 작성합니다.
