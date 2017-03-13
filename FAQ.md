@@ -184,3 +184,28 @@ Defold는 Box2D를 수정한 버전을 백그라운드에서 실행하기 때문
 
 #### 문자열 타입으로 스크립트 프로퍼티를 사용할 수 있나요?
 아니오. Defold는 [hash](http://www.defold.com/ref/builtins#hash) 타입의 프로퍼티를 지원합니다. 이는 type, state identifiers 또는 어떤 종류의 keys를 나타내는데 사용됩니다. 또한 해쉬는 에디터에서 적절한 url을 드롭다운 리스트로 자동적으로 채워주므로 [url](http://www.defold.com/ref/msg#msg.url) 프로퍼티가 종종 선호됨에도 불구하고 게임 오브젝트 id(path)를 저장하는데도 사용할 수 있습니다. 자세한 것은  [Script properties 문서](Script properties) 를 참고 바랍니다.
+
+## Lua
+#### Defold에는 어떤 Lua 표준 라이브러리가 포함되어 있나요?
+[공식 문서](Lua in Defold)에 나열된 라이브러리들을 제외하고는 socket library 뿐만아니라 [Lua 5.1 standard libraries](http://www.lua.org/manual/5.1/manual.html#5) 전부를 포함하고 있습니다.
+
+* Basic functions (assert(), error(), print(), ipairs(), require etc)
+* coroutine
+* package
+* string
+* table
+* math
+* io
+* os
+* debug
+* socket (from LuaSocket)
+
+## The forum
+#### 내 작업을 홍보하기 위해 글(thread)을 올려도 되나요?
+물론이죠! 이를 위해 특별히 "Work for hire" 카테고리를 마련했습니다. 우리는 항상 커뮤니티에 이득이되는 모든 것을 지원하려 합니다. 
+
+#### 글을 만들고 내 작업을 추가했습니다. 더 추가할 수 있나요?
+"Work for hire"에 도배를 방지하기 위해 다신의 글에 14일에 한 번 이상 게시할 수 없습니다  (당신의 글에 직접 다는 댓글이 아닌 대댓글은 가능함). 만약 14일 이내에 내용을 추가하려면 기존 게시물을 수정해야 합니다.
+
+#### Work for Hire 카테고리에서 구인 글을 올려도 되나요?
+물론이죠. 구인 뿐만아니라 구직도 가능합니다. 예를 들어 "프로그래머가 2d 픽셀 아티스트를 찾습니다. 난 부자이고 당신을 위해 지불할 능력이 있습니다." 라고 올려도 됩니다.
