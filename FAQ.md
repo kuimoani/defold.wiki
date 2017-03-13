@@ -47,3 +47,27 @@ Defold는 모든 플랫폼에서 지원되는 그래픽 렌더링을 위해 Open
 Defold 프로젝트의 모든 어플리케이션과 게임 로직은 스크립트로 제어됩니다. Defold 엔진은 스크립팅을 위해 Lua 언어를 내장하고 있습니다. Lua는 가벼운 동적 언어로서 아주 빠르고 강력합니다. [technology summary](http://www.defold.com/technology)를 참고 바랍니다.
 
 커스텀 메터리얼을 빌드할 때는, OpenGL ES SL 쉐이더 언어를 사용하여 버텍스(vertex)와 프레그먼트(fragment) 쉐이더를 작성합니다.
+
+#### 내가 실행중인 버전을 알아내는 방법이 있나요?
+네, 메뉴에서 "About Defold Editor"를 선택하면 됩니다. 팝업창으로 Defold 베타 버전과 더 중요한 특정 릴리즈 SHA1를 보여줍니다. 런타임 버전을 알아내려면 [sys.get_engine_info()](http://www.defold.com/ref/sys/#sys.get_engine_info)를 사용하세요.
+
+다운로드 가능한 최신 베타 버전은  http://d.defold.com/beta 에서 http://d.defold.com/beta/info.json (안정화 버전은 http://d.defold.com/stable/info.json 에 있습니다.)를 열어서 확인할 수 있습니다.
+
+#### Defold 베타 버전은 자동으로 업데이트 되나요?
+네, Defold 베타는 Defold 안정화(stable) 버전과 마찬가지로 실행시 업데이트를 체크합니다.
+
+#### 외부 Git 도구를 사용해도 되나요?
+네 가능합니다:
+1. 먼저 Open Project 과 New Branch 를 통해 프로젝트를 생성합니다.
+2. "Defold/branches/[project_id]/[user_id]/[name_of_branch]" 에 있는 로컬 레포지토리를 당신의 Git 클라이언트에 추가합니다.
+3. Defold 유저이름을 지정합니다. 비밀번호는 Defold 대쉬보드의 "Settings"에서 "Access token" 값(긴 16진수로 된 값)을 사용합니다.
+4. 이제 원하는 대로  add, commit, revert, branch, merge 작업을 할 수 있으며 모든 변경사항은 Defold에 즉시 반영됩니다.  Defold는 에디터에서 작성한 모든 변경사항을 자동적으로 stage에 올립니다.
+
+#### 내 게임을 Appstore에 게시하려고 합니다. IDFA에 어떻게 대응해야 할까요?
+Defold는 IDFA(광고 식별자) 지원을 내장하고 있으며 sys.get_sys_info() 를 사용해 가져올 수 있습니다. 이를 제출하려면, Apple은 IDFA를 위한 3가지 유효한 사례를 체크박스로 제공합니다.
+
+1. Serve ads within the app (앱으로 광고 전송)
+2. Install attribution from ads (전송한 광고가 이 앱 설치에 기여함)
+3. User action attribution from ads (전송한 광고가 이 앱에서 수행한 유저 액션에 기여함)
+
+첫 번째 옵션을 선택하는 경우, 앱 리뷰어가 앱에 표시될 광고를 검증합니다. 만약 게임에 광고가 표시되지 않으면 게임이 리젝될 수도 있습니다. Defold에서 id를 사용하여 크로스 프로모션을 지원하려면 두번째 옵션을 선택해야 합니다.
