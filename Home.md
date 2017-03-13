@@ -1,5 +1,4 @@
 # 2D 게임을 위한 최고의 엔진 Defold 한글 매뉴얼
-![defold](http://www.defold.com/static/logos/logo-text-below.png)
 ![](http://www.defold.com/static/defold/blossom-with-phone.png)
 
 > [Defold 공식 사이트](http://www.defold.com)
