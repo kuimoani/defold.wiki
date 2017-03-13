@@ -1,5 +1,5 @@
-[HOME](HOME)
-[FAQ](FAQ)
+* [HOME](HOME)
+* [FAQ](FAQ)
 
 Manuals
 =================================
