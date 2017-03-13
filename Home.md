@@ -1,19 +1,73 @@
-# 2D 게임을 위한 최고의 엔진 Defold 한글 매뉴얼
-![](http://www.defold.com/static/defold/blossom-with-phone.png)
+목차
+=================================
 
-> [Defold 공식 사이트](http://www.defold.com)
+* [CREATE WITH DEFOLD](CREATE WITH DEFOLD)
+* [TECHNOLOGY](TECHNOLOGY)
+* [FAQ](FAQ)
 
-2D 기반 크로스플랫폼 게임 엔진을 찾던 중 Defold의 많은 가능성을 보고 매뉴얼을 번역하게 되었습니다. 기본적으로 유니티와 비슷한 GameObject-Component 기반 설계 방식을 따르면서 더 구조적이고 더 가볍고 2D 작업에 더 직관적인 기능을들 제공하고 있다고 생각합니다.
+Manuals
+=================================
 
-아직은 게임엔진들 중에서 후발주자에 속하므로 성공 사례가 부족하지만 캐주얼급 게임을 개발하는 데에는 그 어느 엔진보다 쉽고 강력한 기능을, 그것도 완전 무료로 제공해 줄 것으로 기대하고 있습니다.
+### GETTING STARTED
+* [Introduction](Introduction)
+* [Scene editing](Scene editing)
+* [Workflow](Workflow)
+* [Lua in Defold](Lua in Defold)
 
-이 매뉴얼은 2017년 3월을 기준으로 번역 되었으며, 올해 안에 에디터2가 나올 예정이므로 원본 매뉴얼은 수시로 수정될 수 있습니다.
+### CORE CONCEPTS
+* [Building blocks](Building blocks)
+* [Message passing](Message passing)
+* [Application lifecycle](Application lifecycle)
 
-부디 Defold에 관심있으신 다른 분들께도 도움이 되길 바랍니다.
+### RESOURCES & COMPONENTS
+* [2D graphics](2D graphics)
+* [3D graphics](3D graphics)
+* [Animation](Animation)
+* [Spine animation](Spine animation)
+* [Spine model](Spine model)
+* [Model (3D)](Model (3D))
+* [Particle FX](Particle FX)
+* [Physics](Physics)
+* [Sound](Sound)
+* [Font](Font)
+* [Label](Label)
+* [Material](Material)
+* [Rendering](Rendering)
+* [Factory](Factory)
+* [Collection factory](Collection factory)
+* [Collection proxy](Collection proxy)
+* [Live update](Live update)
+* [Camera](Camera)
 
--- 귀뫄뉘
+### GUI
+* [GUI overview](GUI overview)
+* [Text nodes](Text nodes)
+* [Pie nodes](Pie nodes)
+* [Spine nodes](Spine nodes)
+* [Template nodes](Template nodes)
+* [Clipping](Clipping)
+* [Layouts](Layouts)
 
-------------
-History
+### GAME LOGIC
+* [Properties](Properties)
+* [Script properties](Script properties)
+* [Input](Input)
+* [Debugging](Debugging)
+* [Modules](Modules)
 
--2017.03.13 디폴드 한글 매뉴얼 번역 시작
+### PROJECT SETUP
+* [Project settings](Project settings)
+* [Libraries](Libraries)
+* [Texture profiles](Texture profiles)
+* [Bob the builder](Bob the builder)
+
+### PLATFORMS
+* [iOS](iOS)
+* [Android](Android)
+* [HTML5](HTML5)
+
+### EXTENSIONS
+* [Native extensions](Native extensions)
+* [Facebook](Facebook)
+* [In-app purchases](In-app purchases)
+* [Push notifications](Push notifications)
