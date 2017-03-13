@@ -71,3 +71,29 @@ Defold는 IDFA(광고 식별자) 지원을 내장하고 있으며 sys.get_sys_in
 3. User action attribution from ads (전송한 광고가 이 앱에서 수행한 유저 액션에 기여함)
 
 첫 번째 옵션을 선택하는 경우, 앱 리뷰어가 앱에 표시될 광고를 검증합니다. 만약 게임에 광고가 표시되지 않으면 게임이 리젝될 수도 있습니다. Defold에서 id를 사용하여 크로스 프로모션을 지원하려면 두번째 옵션을 선택해야 합니다.
+
+## Errors using Defold
+#### 왜 에디터가 내 프로젝트를 열 수 없죠?
+Defold 어플리케이션 경로에 공백이 없는지 확인해 보세요. 예를 들어 OSX에서  "Applications" 폴더의 에디터의 OSX 버전을 포함하는 "Defold-macosx" 폴더에 설치했을 경우에는 괜찮습니다. 하지만 폴더명을 "Defold macosx"로 변경한 경우 실행되지 않습니다.  Windows에서는 Defold가 "C:\Program Files\" 아래에 있을 경우 문제가 생길 수 있습니다. 이는 기본 Eclipse 프레임워크의 버그로 인해 발생하는 문제 입니다.
+
+#### 게임을 시작할 수도 없고 빌드 에러도 없습니다. 뭐가 잘못된거죠?
+이전에 수정한 빌드에 에러가 발생하면 드물게 빌드 프로세스가 리빌드에 실패할 수가 있습니다. 리빌드를 강제로 재시작 하려면 **Project > Rebuild And Launch** 메뉴를 선택하면 됩니다.
+
+#### 크롬에서 스플래시 화면에서 내 HTML5 앱이 멈추는데 왜 그런가요?
+어떤 경우에는 파일 시스템에서 로컬로 브라우저에서 게임을 실행하는 것이 불가능합니다. 에디터에서 실행하면 로컬 웹서버로 게임을 제공하므로 가능합니다. 아니면 파이썬으로 SimpleHTTPServer 같은 간단한 사용하는 것도 가능합니다.
+
+```
+$ python -m SimpleHTTPServer [port]
+```
+
+## macOS Sierra problems
+#### macOS Sierra에서 실행하면 에디터가 크래쉬납니다.
+번들 설치는 Sierra의 새 보안 검사를 통과할 수 없지만 우리는 MacOS에서 번들을 업데이트중이며 곧 릴리즈할 계획입니다. 그동안 임시로 터미널에서 에디터를 시작해서 이 문제를 해결할 수 있습니다.
+
+```
+$ cd /Applications/Defold-macosx
+$ open Defold.app/Contents/MacOS/Defold
+```
+
+Defold가 이미 설치되어 있고 Sierra로 업그레이드 했다면 잘 동작할 것입니다. 이 문제는 Defold를 새로 설치할 경우와 관련이 있습니다.
+
