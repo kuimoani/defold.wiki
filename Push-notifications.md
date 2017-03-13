@@ -147,3 +147,77 @@ $ curl  -X POST  -H "Content-type: application/json"  -H 'Authorization: key=SER
 
 **SERVER_KEY** 과 **TOKEN_ID** 를 당신이 받은 키로 바꿔서 실행하세요.
 
+## Local push notifications
+원격 알림 뿐만아니라 로컬 푸쉬 알림도 지원됩니다. 약간의 설정으로 로컬 알림을 스케쥴링 할 수 있습니다.
+
+```lua
+-- 3초 내로 로컬 푸쉬 스케줄
+local payload = '{"data" : {"field" : "Some value", "field2" : "Other value"}}'
+id, err = push.schedule(3, "A notification!", "Hello there", payload, { action = "get going" })
+```
+
+이 id는 예약된 알림을 고유하게 식별하고 나중에 저장될 수 있습니다. push.schedule() 의 마지막 파라메터는 플랫폼별 설정을 포함하고 있는 테이블입니다.
+
+#### action
+(iOS 전용) "slide to unlock(밀어서 잠금해제)" 텍스트의 "unlock(잠금해제)"를 교체하는 언락 슬라이더(unlock slider)의 값 또는 얼럿(alert)의 오른쪽 버튼의 타이틀로 사용되는 얼럿 액션 문자열(alert action string)
+#### badge_count
+(iOS 전용) 뱃지 아이콘(icon badge)의 숫자 값. 뱃지를 삭제하려면 0으로 설정
+#### priority
+(Android 전용) 우선순위(priority)는 알림을 표시하는 방법에 대해 장치 UI에 알려주는 힌트입니다. 여기엔  -2 ~ 2 사이의 값으로 5단계의 우선순위 레벨이 있습니다. 특별히 지정하지 않으면 2를 기본 우선순위 단계로 사용합니다.
+
+### Inspecting scheduled notifications
+API 는 현재 스케쥴된 알림을 검사하기 위한 두 가지 함수를 제공합니다.
+
+```lua
+n = push.get_scheduled(id)
+pprint(n)
+```
+
+id로 스케쥴된 알림의 상세 정보를 포함하는 테이블을 리턴합니다.
+
+```
+DEBUG:SCRIPT:
+{
+  payload = {"data":{"field":"Some value","field2":"Other value"}},
+  title = A notification!,
+  priority = 2,
+  seconds = 19.991938,
+  message = Hello there,
+}
+```
+
+**seconds** 는 알림이 시작되는데 남은 시간(초)를 나타냅니다. 또한 전체 알림 스케쥴을 포함한 테이블을 탐색하는 것도 가능합니다.
+
+```lua
+all_n = push.get_all_scheduled()
+pprint(all_n)
+```
+
+알림 id로 나열된 데이터를 포함하는 테이블을 반환합니다.
+
+```
+DEBUG:SCRIPT:
+{
+  0 = {
+    payload = {"data":{"field":"Some value","field2":"Other value"}},
+    title = A notification!,
+    priority = 2,
+    seconds = 6.009774,
+    message = Hey hey,
+  }
+  1 = {
+    payload = {"data":{"field":"Some value","field2":"Other value"}},
+    title = Another notification!,
+    priority = 2,
+    seconds = 12.652521,
+    message = Hello there,
+  }
+  2 = {
+    payload = {"data":{"field":"Some value","field2":"Other value"}},
+    title = Hey, much notification!,
+    priority = 2,
+    seconds = 15.553719,
+    message = Please answer!,
+  }
+}
+```
