@@ -97,3 +97,28 @@ $ open Defold.app/Contents/MacOS/Defold
 
 Defold가 이미 설치되어 있고 Sierra로 업그레이드 했다면 잘 동작할 것입니다. 이 문제는 Defold를 새로 설치할 경우와 관련이 있습니다.
 
+## Linux problems
+#### Linux 64 비트에서 실행중이므로 에디터를 시작할 수 없습니다.
+대쉬보드에서 에디터의 64비트 버전을 다운로드했는지 확인하고 제공된 쉘 스크립트로 에디터를 실행해 보세요.
+
+```
+$ ./Defold-linux.sh
+```
+
+"Dofold"를 **직접 실행하지 마**십시오.
+
+#### Linux 에서 실행중인데 내 프로젝트를 열려고 해도 아무 일도 일어나지 않습니다.
+만약 32비트 Linux에서 실행중인 경우, 호환 가능한 libwebkitgtk 이 설치되지 않았을 수도 있습니다. **libwebkitgtk version 1.0-0**를 설치하고 에디터를 재시작 해보세요.
+
+#### Linux에서 내 프로젝트의 새 브랜치(branch)를 생성할 수 없습니다.
+**libssl 0.9.8**이 설치되어 있는지 확인해 보세요. 몇몇 배포판은 이 이후의 버전을 제공하지만 Defold는 **0.9.8** 버전을 필요로 합니다.
+
+#### Linux에서 내 게임을 실행하려고 하면, 엔진이 시작되지 않습니다.
+Check the console output in the editor. If you get the following message:
+에디터의 콘솔 출력 창(console output)을 확인합니다. 만약 아래 메세지가 보이면:
+
+```
+/home/myname/Desktop/Defold/plugins/com.dynamo.cr.engine_1.0.0.201502231306/engine/linux/dmengine: error while loading shared libraries: libopenal.so.1: cannot open shared object file: No such file or directory
+```
+
+**libopenal1**을 설치해야 합니다.
