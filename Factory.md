@@ -64,7 +64,9 @@ function on_message(self, message_id, message, sender)
     end
 end
 ```
+
 **[1].** "score" 스크립트 속성이 기본값과 함께 정의됨
+
 **[2].** "score" 스크립트 속성을 "self"에 저장된 값처럼 참조함
 
 ![Spawned game object with property and scaling](http://www.defold.com/static/images/factory/factory_spawned2.png)
