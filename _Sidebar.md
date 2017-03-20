@@ -24,7 +24,7 @@ Manuals
 * [Animation](Animation)
 * [Spine animation](Spine%20animation)
 * [Spine model](Spine%20model)
-* [Model (3D)](Model (3D))
+* [Model (3D)](Model%20(3D))
 * [Particle FX](Particle%20FX)
 * [Physics](Physics)
 * [Sound](Sound)
