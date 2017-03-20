@@ -144,7 +144,7 @@ sprite.set_constant("#sprite", "tint", vmath.vector4(r, g, b, a))
 ```
 
 #### 스프라이트의 z좌표를 100으로 설정하면 렌더링되지 않습니다. 왜죠?
-게임오브젝트의 Z-position은 렌더링 순서를 제어합니다. 낮은 값은 높은 값 보다 먼저 그려집니다. 기본 렌더 스크립트에서는 -1에서 1 사이 범위 깊이의 게임오브젝트만 그려지고 그 이상이나 이하는 그려지지 않습니다. 렌더링 스크립트에 대해서는 [Rendering 문서](Rendering)를 참고바랍니다. GUI 노드의 Z 값은 무시되며 렌더링 순서에 영향을 주지 않습니다. 대신 노드들은 자식 계층구조(child hierarchies) 또는 레이어에 나열된 순서에 따라 렌더링됩니다. gui 렌더링이나 레이어를 사용하여 드로우콜을 최적화 하는 방법은 [GUI 문서](GUI overview)를 참고 바랍니다.
+게임오브젝트의 Z-position은 렌더링 순서를 제어합니다. 낮은 값은 높은 값 보다 먼저 그려집니다. 기본 렌더 스크립트에서는 -1에서 1 사이 범위 깊이의 게임오브젝트만 그려지고 그 이상이나 이하는 그려지지 않습니다. 렌더링 스크립트에 대해서는 [Rendering 문서](Rendering)를 참고바랍니다. GUI 노드의 Z 값은 무시되며 렌더링 순서에 영향을 주지 않습니다. 대신 노드들은 자식 계층구조(child hierarchies) 또는 레이어에 나열된 순서에 따라 렌더링됩니다. gui 렌더링이나 레이어를 사용하여 드로우콜을 최적화 하는 방법은 [GUI 문서](GUI%20overview)를 참고 바랍니다.
 
 #### view projection Z-range를 -100에서 100 사이 값으로 바꾸면 성능에 영향이 있나요?
 아니오. 정밀도(precision)만 영향을 줍니다.  z-buffer는 로그(logarithmic)이며 0에서 멀어질 수록 낮은 해상도, 0에 가까울수록 z값의 아주 괜찮은 해상도가 됩니다. 예를 들어, 24비트 버퍼의 경우 10.0 과 10.000005는 구별할 수 있지만 10000과 10005는 구별할 수 없습니다.
@@ -168,7 +168,7 @@ sprite.set_constant("#sprite", "tint", vmath.vector4(r, g, b, a))
 아니오. 현재는 불가능합니다.
 
 #### 씬에서 충돌 오브젝트를 빠르게 렌더링할 수 있는 방법이 있나요? (Box2D의 debugdraw 처럼)
-네, game.project의 physics.debug 플래그를 설정하세요. ([Project settings 문서](Project settings) 참고)
+네, game.project의 physics.debug 플래그를 설정하세요. ([Project settings 문서](Project%20settings) 참고)
 
 #### 많은 접촉(contacts)/충돌(collisions)이 발생할 경우 성능 비용은 얼마나 되나요?
 Defold는 Box2D를 수정한 버전을 백그라운드에서 실행하기 때문에 성능은 Box2D와 거의 비슷합니다. [profiler](Debugging) 를 불러와서 엔진이 물리 작업에서 성능을 얼마나 소비하는지 볼 수 있습니다. 또한 어떤 종류의 충돌 오브젝트를 사용할지도 고려해야 합니다. 예를 들어 정적 오브젝트(Static Object)는 값싼 성능을 제공합니다. 자세한 내용은 [Physics 문서](Physics)를 참고 바랍니다.
@@ -183,11 +183,11 @@ Defold는 Box2D를 수정한 버전을 백그라운드에서 실행하기 때문
 네, [sys.get_sys_info()](http://www.defold.com/ref/sys#sys.get_sys_info) 를 확인하세요.
 
 #### 문자열 타입으로 스크립트 프로퍼티를 사용할 수 있나요?
-아니오. Defold는 [hash](http://www.defold.com/ref/builtins#hash) 타입의 프로퍼티를 지원합니다. 이는 type, state identifiers 또는 어떤 종류의 keys를 나타내는데 사용됩니다. 또한 해쉬는 에디터에서 적절한 url을 드롭다운 리스트로 자동적으로 채워주므로 [url](http://www.defold.com/ref/msg#msg.url) 프로퍼티가 종종 선호됨에도 불구하고 게임 오브젝트 id(path)를 저장하는데도 사용할 수 있습니다. 자세한 것은  [Script properties 문서](Script properties) 를 참고 바랍니다.
+아니오. Defold는 [hash](http://www.defold.com/ref/builtins#hash) 타입의 프로퍼티를 지원합니다. 이는 type, state identifiers 또는 어떤 종류의 keys를 나타내는데 사용됩니다. 또한 해쉬는 에디터에서 적절한 url을 드롭다운 리스트로 자동적으로 채워주므로 [url](http://www.defold.com/ref/msg#msg.url) 프로퍼티가 종종 선호됨에도 불구하고 게임 오브젝트 id(path)를 저장하는데도 사용할 수 있습니다. 자세한 것은  [Script properties 문서](Script%20properties) 를 참고 바랍니다.
 
 ## Lua
 #### Defold에는 어떤 Lua 표준 라이브러리가 포함되어 있나요?
-[공식 문서](Lua in Defold)에 나열된 라이브러리들을 제외하고는 socket library 뿐만아니라 [Lua 5.1 standard libraries](http://www.lua.org/manual/5.1/manual.html#5) 전부를 포함하고 있습니다.
+[공식 문서](Lua%20in%20Defold)에 나열된 라이브러리들을 제외하고는 socket library 뿐만아니라 [Lua 5.1 standard libraries](http://www.lua.org/manual/5.1/manual.html#5) 전부를 포함하고 있습니다.
 
 * Basic functions (assert(), error(), print(), ipairs(), require etc)
 * coroutine
