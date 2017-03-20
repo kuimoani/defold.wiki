@@ -26,7 +26,7 @@ function on_message(self, message_id, message, sender)
 end
 ```
 
-우리는 **fly_randomly()**를 **init()**에서 호출해서 나비를 랜덤한 위치로 날아가게 할 생각입니다. 애니메이션이 완료되면, "fly_randomly_done" 메세지를 받아서 또 그 즉시 나비를 새 랜덤 위치로 보냅니다.
+우리는 **fly_randomly()** 를 **init()** 에서 호출해서 나비를 랜덤한 위치로 날아가게 할 생각입니다. 애니메이션이 완료되면, "fly_randomly_done" 메세지를 받아서 또 그 즉시 나비를 새 랜덤 위치로 보냅니다.
 
 첫 번째 줄 "require modules_example.flying"는 "modules_example" 폴더(어플리케이션 로직이 저장된 위치에서)에서 "flying.lua" 스크립트 파일을 읽습니다.
 
@@ -92,7 +92,7 @@ function on_message(self, message_id, message, sender)
 end
 ```
 
-코드를 실행하면 두 나비가 동일한 원점을 기준으로 겹쳐 날아다니기 시작합니다. 여기서 일어나는 일을 이해하려면, Defold가 [Lua contexts](Lua in Defold)를 관리하는 방법을 다시 살펴보시기 바랍니다.
+코드를 실행하면 두 나비가 동일한 원점을 기준으로 겹쳐 날아다니기 시작합니다. 여기서 일어나는 일을 이해하려면, Defold가 [Lua contexts](Lua%20in%20Defold)를 관리하는 방법을 다시 살펴보시기 바랍니다.
 
 여기엔 파란색과 노란색 나비에게는 두 게임 오브젝트간 글로벌 데이터를 공유하면서 생긴 부작용이 있었습니다. origin 변수의 정의(definition)부분을 다시 살펴봅시다.
 
@@ -133,10 +133,6 @@ local M = {}
 
 -- 테이블을 원래 위치를 저장하도록 사용함
 -- 모듈이 모든 게임 오브젝트의 공유된 Lua context의 일부분이 되므로 origin 변수를 직접적으로 저장할 수 없음, 하나 이상의 GO가 이 모듈을 사용하면 덮어 씌워짐
--- Note that the module becomes part of all game objects'
--- shared Lua context so we can't just store the origin in
--- a variable straight - it would be overwritten if more than
--- one GO used this module
 M.origins = {}
 
 -- 원본 위치에서 "radius" 거리만큼 랜덤한 위치로 날려보냄
@@ -171,7 +167,7 @@ end
 return M
 ```
 
-이전 스크립트와의 차이점은 데이터(**flying.origins**)와 함수(**flying.fly_randomly()**)로 채워진 flying 테이블을 생성한 것이 다릅니다. 우리는 이 테이블을 리턴해서 모듈을 완료하고, 이 모듈을 사용하기 위해 나비의 스크립트를 아래처럼 변경하면 됩니다.
+이전 스크립트와의 차이점은 데이터(**flying.origins**)와 함수(**flying.fly_randomly()**) 로 채워진 flying 테이블을 생성한 것이 다릅니다. 우리는 이 테이블을 리턴해서 모듈을 완료하고, 이 모듈을 사용하기 위해 나비의 스크립트를 아래처럼 변경하면 됩니다.
 
 ```lua
 flying = require "modules_example.flying"
@@ -315,7 +311,7 @@ summult.sum = function(a,b) return 1 end
 print(summult.mult(5,2))
 ```
 
-이제, 재정의 된 후에도 **summult.mult(5,2)**는 여전히 10을 리턴(1을 예상했겠지만)합니다. 이 문제는 유저가 모듈 테이블에서 **sum()** 함수를 변경 했지만 **multi()** 내부적으로는 여전히 local과 수정되지 않은 함수를 사용하기 때문입니다.
+이제, 재정의 된 후에도 **summult.mult(5,2)** 는 여전히 10을 리턴(1을 예상했겠지만)합니다. 이 문제는 유저가 모듈 테이블에서 **sum()** 함수를 변경 했지만 **multi()** 내부적으로는 여전히 local과 수정되지 않은 함수를 사용하기 때문입니다.
 
 ### global scope를 오염시키지 말고 내부 상태(internal state)를 노출시키거나 새어나오지 않게 하기
 이 모범사례는 모듈에만 국한된 것은 아니지만 전역 범위(global scope)에서 상태를 저장하거나 함수를 정의하면 안되는 중요성을 다시 한 번 상기할 가치가 있습니다. 전역 범위에서 상태를 저장하는 명백한 위험성 중 하나는 모듈의 상태가 노출된다는 것이 있으며 다른 위험성으로는 동일한 global 변수를 사용할 때 두 모듈에서 문제가 발생할 수도 있다는 것입니다. Defold는 동일한 컬렉션의 오브젝트 간에만 Lua context를 공유하므로 진정한 의미의 전역 범위(global scope)는 존재하지 않습니다.
