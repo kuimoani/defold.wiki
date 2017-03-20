@@ -40,7 +40,7 @@ List of devices attached
 31002535c90ef000    device
 ```
 
-장치(device)가 나타나지 않으면, Android에서 **USB 디버깅(USB debugging)**이 활성화 되어 있는지 확인하세요. **설정(Settings)**에서 **개발자 옵션(Developer options)** (또는 **Development**)에서 찾을 수 있습니다.
+장치(device)가 나타나지 않으면, Android에서 **USB 디버깅(USB debugging)** 이 활성화 되어 있는지 확인하세요. **설정(Settings)** 에서 **개발자 옵션(Developer options)** (또는 **Development**)에서 찾을 수 있습니다.
 
 ![Enable USB debugging](http://www.defold.com/static/images/android/usb_debugging.png)
 
