@@ -19,7 +19,7 @@ Defold는 다양한 장치로부터 입력을 받을 수 있으며 사용자의 
 입력 포커스를 획득한 컴포넌트에 따라서 이 입력을 그냥 넘겨버릴지 on_input() 함수로 도달했는지 안했는지가 결정되게 됩니다. 아래에서 이들이 어떻게 작동하는지 자세히 살펴 보도록 하겠습니다.
 
 ## Input bindings
-입력 바인딩은 Lua 스크립트로 입력값을 보내기 이전에 원시 입력(raw input)을 의미 있는 **actions**으로 번역하기 위한 테이블입니다. 입력 바인딩은 기본적으로 "game.input_binding"라는 이름으로 프로젝트 루트의 "input" 폴더에 위치해 있습니다. 하지만 엔진이 바인딩을 찾을 수 있도록 프로젝트 셋팅([Project settings](Project settings) 참고)을 업데이트해서 경로와 이름을 수정할 수도 있습니다.
+입력 바인딩은 Lua 스크립트로 입력값을 보내기 이전에 원시 입력(raw input)을 의미 있는 **actions**으로 번역하기 위한 테이블입니다. 입력 바인딩은 기본적으로 "game.input_binding"라는 이름으로 프로젝트 루트의 "input" 폴더에 위치해 있습니다. 하지만 엔진이 바인딩을 찾을 수 있도록 프로젝트 셋팅([Project settings](Project%20settings) 참고)을 업데이트해서 경로와 이름을 수정할 수도 있습니다.
 
 ![Input set bindings](http://www.defold.com/static/images/input/input_set_bindings.png)
 
@@ -31,7 +31,7 @@ Defold는 다양한 장치로부터 입력을 받을 수 있으며 사용자의 
 4. touch_trigger는 터치 입력의 모든 종류
 5. text_trigger는 텍스트 입력용
 
-trigger type 에 마우스 오른쪽 클릭하고 "Add TYPE_trigger…​"를 선택해서 새 트리거를 추가할 수 있습니다. 각 트리거는 두개의 필드를 가지고 있습니다.
+trigger type 에 마우스 오른쪽 클릭하고 "Add TYPE_trigger…?"를 선택해서 새 트리거를 추가할 수 있습니다. 각 트리거는 두개의 필드를 가지고 있습니다.
 
 #### input
 입력을 대기할 수 있는 스크롤 목록(scroll list)
