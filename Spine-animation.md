@@ -18,10 +18,10 @@ Defold는 역기구학(IK = inverse kinematic)을 포함한 스파인 애니메�
 #### Spine scene
 Defold 리소스는 스파인 JSON 데이터 파일과 뼈대 슬롯(bone slots)을 그래픽으로 채우는데 사용되는 이미지 아틀라스를 함께 연결합니다.
 #### Spine model
-스파인 모델 컴포넌트는 그래픽 및 애니메이션을 화면에 표시하기 위해 게임 오브젝트에 넣어야 합니다. 이 컴포넌트는 애니메이션을 재생하고, 사용할 스킨과 모델을 렌더링 하기 위해 사용되는 메터리얼을 지정하는 스켈레톤 게임 오브젝트 계층구조(skeleton game object hierarchy)를 포함하고 있습니다. 자세한 내용은 [Spine Model](Spine model) 문서를 참고 바랍니다.
+스파인 모델 컴포넌트는 그래픽 및 애니메이션을 화면에 표시하기 위해 게임 오브젝트에 넣어야 합니다. 이 컴포넌트는 애니메이션을 재생하고, 사용할 스킨과 모델을 렌더링 하기 위해 사용되는 메터리얼을 지정하는 스켈레톤 게임 오브젝트 계층구조(skeleton game object hierarchy)를 포함하고 있습니다. 자세한 내용은 [Spine Model](Spine%20model) 문서를 참고 바랍니다.
 
 #### Spine Node
-GUI씬에서 스파인 애니메이션을 사용하는 경우, 스파인 모델 컴포넌트 대신 스파인 GUI 노드를 사용하세요. 자세한 것은 [GUI Spine](Spine nodes) 문서를 참고 바랍니다.
+GUI씬에서 스파인 애니메이션을 사용하는 경우, 스파인 모델 컴포넌트 대신 스파인 GUI 노드를 사용하세요. 자세한 것은 [GUI Spine](Spine%20nodes) 문서를 참고 바랍니다.
 
 ## Animation tools
 Defold가 지원하는 스파인 JSON 데이터 포멧은 Esoteric Software의 스파인 소프트웨어로 만들 수 있습니다. 게다가, 드래곤 본스(Dragon Bones) 또한 스파인 JSON 데이터 파일로 익스포트 할 수 있습니다.
@@ -40,7 +40,7 @@ Defold가 지원하는 스파인 JSON 데이터 포멧은 Esoteric Software의 �
 1. 스파인 JSON 버전으로 애니메이션 데이터를 익스포트함
 2. 익스포트된 JSON 파일을 프로젝트 아무데나 복사함
 3. 모델과 관련된 모든 이미지를 프로젝트 아무데나 복사함
-4. 아틀라스 파일을 만들어 이미지들을 추가함 (아틀라스를 만드는 방법은 [2D graphics](2D graphics) 문서를 참고)
+4. 아틀라스 파일을 만들어 이미지들을 추가함 (아틀라스를 만드는 방법은 [2D graphics](2D%20graphics) 문서를 참고)
 
 ![Export JSON from Spine](http://www.defold.com/static/images/spine/spine_json_export.png)
 
@@ -56,10 +56,10 @@ Defold에서 에니메이션 데이터와 이미지 파일을 임포트하고 �
 ![Setup the Spine Scene](http://www.defold.com/static/images/spine/spine_spinescene.png)
 
 ## Creating SpineModel components
-모든 데이터를 임포트하고 스파인 씬 파일을 준비하면, 스파인 모델을 만들 수 있습니다. 자세한 것은  [SpineModel](Spine model) 문서를 참고 바랍니다.
+모든 데이터를 임포트하고 스파인 씬 파일을 준비하면, 스파인 모델을 만들 수 있습니다. 자세한 것은  [SpineModel](Spine%20model) 문서를 참고 바랍니다.
 
 ## Creating Spine GUI nodes
-또한 GUI씬에서 스파인 애니메이션을 사용할 수도 있습니다. 자세한 것은 [GUI spine](Spine nodes) 문서를 참고 바랍니다.
+또한 GUI씬에서 스파인 애니메이션을 사용할 수도 있습니다. 자세한 것은 [GUI spine](Spine%20nodes) 문서를 참고 바랍니다.
 
 ## Animating Spine models and nodes
 Defold는 Lua 인터페이스를 통해 애니메이션을 재생하는 방법에 대한 강력한 런타임 제어 기능을 제공합니다. 자세한 것은 [Animation](Animation) 문서를 참고 바랍니다.
